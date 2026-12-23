@@ -96,6 +96,17 @@ ol.road{list-style:none;margin:0;padding:0 4px}.road li{padding:10px 0;border-to
 .wis{margin:0 16px 18px;padding:2px 4px}.wis small{display:block;font-size:14px;margin-top:2px}
 .week i{height:auto!important;aspect-ratio:1;max-width:34px;margin-inline:auto;border-radius:0!important;clip-path:polygon(50% 0,63% 19%,85% 15%,81% 37%,100% 50%,81% 63%,85% 85%,63% 81%,50% 100%,37% 81%,15% 85%,19% 63%,0 50%,19% 37%,15% 15%,37% 19%)}.week .y i{background:#f0a400!important}
 .fin .stage{padding-top:4px}
+.fam{background:#17307f;color:#fff}.fam .map{padding-bottom:20px}.demo{background:#ffffff26;border-radius:14px;padding:8px 14px;font-size:15px;margin:0 0 12px!important}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#0f2260;border-radius:18px;padding:4px;margin:12px 0}.tabs button{min-height:44px;border-radius:14px;font-weight:700}.tabs [aria-pressed=true]{background:#ffcb3d;color:var(--dark)}
+.push{background:#fff;color:var(--dark);border-radius:22px;padding:14px 18px;display:grid;gap:10px}.push b{font-size:20px;line-height:1.25}.push .go{padding:10px 16px}
+.rank{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}.rank li{display:grid;grid-template-columns:44px 1fr auto;gap:2px 12px;align-items:center;background:#ffffff1f;border-radius:20px;padding:10px 14px}
+.rank .av{grid-row:span 2}.av{width:44px;height:44px;display:grid;place-items:center;font-weight:800;font-size:19px;color:var(--dark);border-radius:50%;font-style:normal}
+.rank b{font-size:19px;line-height:1.2}.rank .n{font-size:19px;font-weight:800;white-space:nowrap}.rank small{font-size:15px;font-variant-numeric:tabular-nums;grid-column:2/-1}
+.rank .me{background:#fff;color:var(--dark);box-shadow:0 0 0 3px #ffcb3d}.fam .map .sum{margin:14px 4px 0}
+.fld{display:grid;gap:4px;font-weight:700}.fld input{font:inherit;font-size:19px;color:var(--dark);background:#edf1ff;border:0;border-radius:14px;padding:10px 14px;min-height:50px;width:100%}.fld input:focus-visible{outline:4px solid var(--red)}#fc{text-transform:uppercase;letter-spacing:.12em}
+.push p{font-size:16px}.push .alt{background:#e3e8fb;font-weight:700}.push .note{color:#b3202a}.push+.push{margin-top:12px}.code{font-size:26px;font-weight:800;letter-spacing:.12em}
+.fams{display:flex;align-items:center;gap:12px;width:calc(100% - 32px);margin:0 16px 16px;padding:10px 16px;background:var(--soft);border-radius:22px;text-align:start}.fams span{flex:1}.fams b,.fams small{display:block;line-height:1.25}.fams small{font-size:15px;margin-top:2px}
+.fams div{display:flex}.fams .av{width:36px;height:36px;font-size:16px;margin-inline-start:-8px;box-shadow:0 0 0 3px var(--soft)}
 </style>
 </head>
 <body>
@@ -319,10 +330,10 @@ function home(){
  const n=doneL('ld').length,k=doneL('kd').length;
  app.className='';
  app.innerHTML=`<header class="top"><h1>Oilaviy arab tili</h1><button class="out" id="out">Chiqish</button><p>Assalomu alaykum. ${hail()}!</p></header>
- <button class="today" id="td"><b>${store.last?.d===dayNo()?'Bugungi dars olindi':'Bugungi dars'}</b><small>${store.last?.d===dayNo()?"Bugun nima olganingizni ko'ring":store.last?`5 daqiqa. Fotihadagi harflarning ${pct()} foizi sizniki`:"5 daqiqa: 2 ta yangi harf, 2 ta yangi so'z"}</small><i>${store.last?.d===dayNo()?"Ko'rish":'Boshlash'}</i></button><p class="wis">“${WIS[dayNo()%7][0]}”<small>${WIS[dayNo()%7][1]}</small></p>
+ <button class="today" id="td"><b>${store.last?.d===dayNo()?'Bugungi dars olindi':'Bugungi dars'}</b><small>${store.last?.d===dayNo()?"Bugun nima olganingizni ko'ring":store.last?`5 daqiqa. Fotihadagi harflarning ${pct()} foizi sizniki`:"5 daqiqa: 2 ta yangi harf, 2 ta yangi so'z"}</small><i>${store.last?.d===dayNo()?"Ko'rish":'Boshlash'}</i></button>${strip()}<p class="wis">“${WIS[dayNo()%7][0]}”<small>${WIS[dayNo()%7][1]}</small></p>
  <div class="doors"><button class="door adult" id="a"><span><b>Kattalar</b>Harfni tinglaysiz, yozasiz va mashq qilasiz.<em>${doneL('hd').length?`Harakatlar: ${doneL('hd').length}/7 dars tugadi`:n?`Alifbo: ${n}/7 dars tugadi`:'1-dars: ا ب ت ث'}</em></span><i>${pic('talk')}</i></button>
  <button class="door kid" id="k"><span><b>Bolajon</b>Siz eshittirasiz, bolangiz siz bilan o'ynaydi.<em>${k?`Harflar: ${k}/7 dars`:"Bosilsa gapiradigan harf va rasmlar"}</em></span><i>${pic('qitta')}</i></button></div>`;
- on('out',()=>go('bye'));on('td',()=>go(store.last?.d===dayNo()?'fin':'feed'));on('a',()=>go('map'));on('k',()=>go('kmap'))}
+ on('out',()=>go('bye'));on('fam',()=>{span='kun';go('fam')});on('td',()=>go(store.last?.d===dayNo()?'fin':'feed'));on('a',()=>go('map'));on('k',()=>go('kmap'))}
 function map(){
  const kid=view==='kmap',d=doneL(kid?'kd':'ld'),d2=doneL(kid?'kh':'hd'),cur2=d.length>6?[0,1,2,3,4,5,6].find(n=>!d2.includes(n)):-1;let cur=[0,1,2,3,4,5,6].find(n=>!d.includes(n));
  app.className=kid?'kid':'adult';
@@ -373,6 +384,76 @@ const WIS=[["Sizlarning eng yaxshingiz Qur'onni o'rgangan va uni o'rgatganingizd
 const buzz=k=>{try{if(tg?.initData)k==='tap'?tg.HapticFeedback.impactOccurred('light'):tg.HapticFeedback.notificationOccurred(k)}catch{}};
 const hail=()=>{const h=new Date().getHours();return h<5?"Tungi ilmingiz barakali bo'lsin":h<11?'Xayrli tong':h<17?'Xayrli kun':'Xayrli kech'};
 const BOOK=`<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M14 54q50-16 86 8 36-24 86-8v108q-50-14-86 10-36-24-86-10z" fill="#2447c8"/><path d="M24 46q44-10 76 14v102q-32-20-76-12z" fill="#fff"/><path d="M176 46q-44-10-76 14v102q32-20 76-12z" fill="#dfe5fa"/><path d="M40 74q24-3 44 8M40 94q24-3 44 8M40 114q24-3 44 8M160 74q-24-3-44 8M160 94q-24-3-44 8M160 114q-24-3-44 8" stroke="#2447c8" stroke-width="6" stroke-linecap="round" fill="none"/></svg>`;
+// ===== Oilamiz: kim qancha ilm oldi va qancha vaqt sarfladi. store.log[kun]={n:ilm,s:soniya} =====
+const today=()=>{store.log=store.log||{};return store.log[dayNo()]=store.log[dayNo()]||{n:0,s:0}};
+const learn=n=>{today().n+=n;save();sync()};
+const API=/*API*/'https://catgsuqgydvrhrsbqukl.supabase.co/functions/v1/oila',online=()=>API&&tg?.initData;
+// a: sync, new (oila ochish), join (kod bilan), leave. Javob: oila a'zolari va o'zimning saqlangan kunlarim.
+let busy=0,lastSync=0;
+async function sync(a='sync',x={}){
+ if(!online()||(busy&&a==='sync'))return null;busy++;lastSync=Date.now();
+ try{const t=dayNo(),days={};for(const d in store.log||{})if(+d>t-(a==='sync'&&store.synced?8:400))days[d]=store.log[d];
+  const q=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({i:tg.initData,a,t,days,name:store.name,...x})}),j=await q.json();
+  if(j.error)return j;
+  store.synced=1;store.log=store.log||{};for(const d in j.mine){const o=store.log[d]=store.log[d]||{n:0,s:0},m=j.mine[d];o.n=Math.max(o.n,m.n);o.s=Math.max(o.s,m.s)}
+  if(!store.name&&j.code)store.name=j.m.find(m=>m.me)?.name;store.fam=j.code?{code:j.code,t:j.t,m:j.m.filter(m=>!m.me),c:j.m.find(m=>m.me)?.c||0}:null;save();
+  if(view==='home'||view==='fam'&&!document.querySelector('.fld'))show();return j}
+ catch{return{error:'net'}}finally{busy--}}
+setInterval(()=>{if(!document.hidden&&store.fam&&Date.now()-act<6e4&&Date.now()-lastSync>(view==='fam'?15e3:6e4))sync()},5000);
+document.addEventListener('visibilitychange',()=>{save();sync()});
+let act=Date.now(),span='kun';
+['pointerdown','keydown','touchmove'].forEach(e=>addEventListener(e,()=>act=Date.now(),{passive:true}));
+// Soat faqat ilova ochiq va odam ishlatayotganda yuradi: 1 daqiqa hech narsa bosilmasa, to'xtaydi.
+setInterval(()=>{if(document.hidden||view==='bism'||view==='bye'||Date.now()-act>6e4)return;const d=today();d.s++;if(d.s%5===0)save();
+ const e=document.getElementById('myt');if(e)e.textContent=hms(total(null,span).s)},1000);
+const hms=s=>{const h=s/3600|0,m=s%3600/60|0,q=s%60;return `${h?h+' soat ':''}${h||m?m+' daqiqa ':''}${q} soniya`};
+const SPAN={kun:['Bugun','bugun'],hafta:['Hafta','shu hafta'],oy:['Oy','shu oy'],yil:['Yil','shu yil']};
+const since=p=>{const d=new Date(),t=dayNo();return p==='kun'?t:p==='hafta'?t-(d.getDay()+6)%7:p==='oy'?t-d.getDate()+1:dayNo(new Date(d.getFullYear(),0,1))};
+const COL=['#ffcb3d','#ff9db0','#8fd3ff','#9fe3b4','#d9c2ff','#ffb87a','#a8ece6','#e6e08a'];
+const total=(_,p)=>{const o={n:0,s:0},t=dayNo();for(let d=since(p);d<=t;d++){const l=store.log?.[d];if(l){o.n+=l.n;o.s+=l.s}}return o};
+const myName=()=>store.name||tg?.initDataUnsafe?.user?.first_name||'Siz';
+// Saqlangan jadval eski kundan qolgan bo'lsa, "Bugun" ustuni nol deb olinadi.
+const ranks=p=>[...(store.fam?.m||[]).map(m=>{const v=since(p)>store.fam.t?[0,0]:m[p];return{name:m.name,c:COL[m.c%8],n:+v[0],s:+v[1]}}),{name:myName(),c:COL[(store.fam?.c||0)%8],me:1,...total(null,p)}].sort((a,b)=>b.n-a.n||b.s-a.s);
+const esc=t=>t.replace(/[&<>"]/g,c=>`&#${c.charCodeAt()};`);
+const av=x=>`<i class="av" style="background:${x.c}" aria-hidden="true">${esc([...x.name][0])}</i>`;
+const ERR={code:"Bunday kod topilmadi. Harflarni tekshirib, yana yozing.",full:"Bu oilada joy qolmagan.",auth:"Ilovani yopib, botdagi Darslar tugmasidan qayta oching.",net:"Internet yo'q yoki server javob bermadi. Yana urining."};
+function join(){
+ const me=total(null,'kun');
+ app.className='fam';
+ app.innerHTML=`<nav class="bar"><button class="back" id="back">Bosh sahifa</button></nav><section class="map"><h1>Oilamiz</h1><p>Kim qancha ilm olganini faqat oilangiz ko'radi.</p>
+ ${online()?`<div class="push" style="margin-top:14px"><label class="fld">Ismingiz<input id="fn" maxlength="24" autocomplete="off" value="${myName()==='Siz'?'':esc(myName())}" placeholder="Masalan: Dada"></label></div>
+ <div class="push"><b>Oilada birinchi bo'lsangiz</b><p>Oila oching. Sizga kod beriladi, uni oilangizga yuborasiz.</p><button class="go" id="fnew">Oila ochish</button></div>
+ <div class="push"><b>Sizga kod kelgan bo'lsa</b><label class="fld">Oila kodi<input id="fc" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button class="alt" id="fjoin">Oilaga qo'shilish</button></div><p class="note" id="note" role="alert"></p>`
+ :`<div class="push" style="margin-top:14px"><b>Oila jadvali Telegram ichida ochiladi</b><p>@alifoila_bot ga kirib, Darslar tugmasini bosing.</p></div>`}
+ <ol class="rank"><li class="me">${av({name:myName(),c:COL[0]})}<b>${esc(myName())}</b><span class="n">${me.n} ta ilm</span><small>Bugun: <span id="myt">${hms(me.s)}</span></small></li></ol></section>`;
+ on('back',()=>go('home'));
+ const send=async(a,b)=>{const n=document.getElementById('fn'),note=document.getElementById('note'),name=n.value.trim(),code=document.getElementById('fc').value;
+  if(!name){note.textContent='Avval ismingizni yozing.';n.focus();return}
+  if(a==='join'&&!code.trim()){note.textContent='Oila kodini yozing.';document.getElementById('fc').focus();return}
+  b.disabled=true;note.textContent='Bir soniya...';store.name=name;const j=await sync(a,{name,code});
+  if(j&&!j.error){buzz('success');span='kun';if(view==='fam')show()}else{b.disabled=false;buzz('error');note.textContent=ERR[j?.error]||"Hozir bo'lmadi. Birozdan keyin yana urining."}};
+ on('fnew',e=>send('new',e.currentTarget));on('fjoin',e=>send('join',e.currentTarget))}
+function family(){
+ if(!store.fam)return join();
+ if(Date.now()-lastSync>5e3)sync();
+ const L=ranks(span),k=L.findIndex(x=>x.me),me=L[k],up1=L[k-1],w=SPAN[span][1],sum=L.reduce((a,x)=>({n:a.n+x.n,s:a.s+x.s}),{n:0,s:0}),gap=up1?up1.n-me.n+1:0;
+ const W=w[0].toUpperCase()+w.slice(1);
+ app.className='fam';
+ app.innerHTML=`<nav class="bar"><button class="back" id="back">Bosh sahifa</button></nav><section class="map">
+ <h1>Oilamiz</h1>
+ <div class="tabs">${Object.keys(SPAN).map(p=>`<button id="s_${p}" aria-pressed="${p===span}">${SPAN[p][0]}</button>`).join('')}</div>
+ <div class="push"><b>${L.length<2?"Hozircha oilada bir o'zingizsiz":up1?`Yana ${gap} ta ilm olsangiz, ${esc(up1.name)} sizdan keyinda qoladi`:me.n?`Mashaalloh, ${w} siz oldindasiz`:"Birinchi ilmni siz oling"}</b><button class="go" id="fl">${store.last?.d===dayNo()?'Yana bir dars olish':'Bugungi darsni boshlash'}</button></div>
+ <ol class="rank">${L.map((x,n)=>`<li class="${x.me?'me':''}">${av(x)}<b>${n+1}. ${esc(x.name)}${x.me?' (siz)':''}</b><span class="n">${x.n} ta ilm</span>${x.me||x.n||x.s?`<small ${x.me?'id="myt"':''}>${hms(x.s)}</small>`:`<small>${W} hali boshlamadi</small>`}</li>`).join('')}</ol>
+ <div class="push" style="margin-top:12px"><b>Oilani chaqiring</b><p>Kod: <span class="code">${store.fam.code}</span></p><a class="link go" id="inv" href="https://t.me/share/url?url=${encodeURIComponent('https://t.me/alifoila_bot')}&text=${encodeURIComponent(`Arab tilini oilamiz bilan birga o'rganamiz.\n1. Botni oching va Darslar tugmasini bosing.\n2. "Oilamiz" ga kiring.\n3. Shu kodni yozing: ${store.fam.code}`)}">Taklif yuborish</a></div>
+ <p class="sum"><b>Oilamiz ${w} ${sum.n} ta ilm oldi, alhamdulillah.</b><br>Birga sarflangan vaqt: ${hms(sum.s)}.</p>
+ <p class="sum">“Xayrli ishlarda musobaqalashing.”<br><small>Oyat ma'nosi, Baqara surasi, 148</small></p>
+ <p class="sum"><small>1 ta ilm: yangi o'rgangan yoki takrorlagan bitta harf yoki bo'g'in. Vaqt faqat ilovadan foydalanayotganda hisoblanadi.</small></p><button class="wipe" id="lv">Oiladan chiqish</button></section>`;
+ on('inv',e=>{if(tg?.openTelegramLink){e.preventDefault();tg.openTelegramLink(e.currentTarget.href)}});
+ on('lv',async e=>{const b=e.currentTarget;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Rostdan chiqasizmi? Yana bosing';return}b.disabled=true;const j=await sync('leave');if(!j||j.error){b.disabled=false;b.textContent=ERR[j?.error]||ERR.net}});
+ on('back',()=>go('home'));on('fl',()=>go('feed'));Object.keys(SPAN).forEach(p=>on('s_'+p,()=>{span=p;buzz('tap');family()}))}
+function strip(){
+ if(!store.fam)return `<button class="fams" id="fam"><span><b>Oilamiz</b><small>Kim qancha ilm olyapti? Oilangiz bilan birga ko'ring</small></span></button>`;const L=ranks('kun'),k=L.findIndex(x=>x.me);
+ return `<button class="fams" id="fam"><span><b>Oilamiz bugun</b><small>${k?`${esc(L[0].name)} ${L[0].n} ta ilm oldi. Siz ${k+1}‑o'rindasiz`:`Siz oldindasiz: ${L[0].n} ta ilm`}</small></span><div>${L.slice(0,4).map(av).join('')}</div></button>`}
 function bism(){
  app.className='gate';
  app.innerHTML=`<section class="stage"><div class="sky">${BOOK}</div><p class="bsm" lang="ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p><p>Mehribon va rahmli Allohning nomi bilan boshlayman</p>
@@ -436,7 +517,7 @@ addEventListener('touchstart',e=>{ty=view==='feed'&&scrollY+innerHeight>=documen
 addEventListener('touchend',e=>{if(ty!==null&&view==='feed'&&ty-e.changedTouches[0].clientY>70)advance();ty=null},{passive:true});
 function finish(){
  const t=dayNo();
- if(!ses.saved){ses.saved=1;store.days=[...new Set([...(store.days||[]),t])];
+ if(!ses.saved){ses.saved=1;learn(ses.fresh.length+ses.rev.size);store.days=[...new Set([...(store.days||[]),t])];
   const old=store.last?.d===t?store.last:null;store.last={d:t,got:[...new Set([...(old?.got||[]),...ses.fresh])],rev:(old?.rev||0)+ses.rev.size,from:old?old.from:ses.from,min:(old?.min||0)+Math.max(1,Math.round((Date.now()-ses.start)/6e4))};save()}
  view='fin';result()}
 function result(){
@@ -451,9 +532,9 @@ function result(){
  <div class="box"><b>Jami ${days.length} kun ilm oldingiz</b><div class="week">${['Du','Se','Ch','Pa','Ju','Sh','Ya'].map((d,n)=>`<span class="${days.includes(mon+n)?'y':''} ${mon+n===t?'t':''}"><i></i>${d}</span>`).join('')}</div></div>
  <p class="note" id="note" role="status">Bugunga yetarli. Endi shuni oilangizga aytib bering.</p>
  <div class="row"><a class="link go" id="share" href="https://t.me/share/url?url=${encodeURIComponent('https://t.me/alifoila_bot')}&text=${encodeURIComponent(text)}">Oilaga yuborish</a><button class="alt" id="leave">Alhamdulillah, chiqish</button></div>
- <button class="wipe" id="more">Yana bir dars olish</button></section>`;
+ <button class="wipe" id="tofam">Oilamizni ko'rish</button><button class="wipe" id="more">Yana bir dars olish</button></section>`;
  got.forEach((g,n)=>{if(g.x[0]==='h')loadV().catch(()=>{});on('g'+n,e=>say(e.currentTarget,g.x[0]==='h'?`v_${g.k}_all`:g.w.id));on('p'+n,e=>say(e.currentTarget,WORD[g.k].id))});
- on('back',()=>go('home'));on('more',()=>go('feed'));on('leave',()=>go('bye'));on('share',e=>{if(tg?.initData&&tg.openTelegramLink){e.preventDefault();tg.openTelegramLink(e.currentTarget.href)}})}
+ on('back',()=>go('home'));on('more',()=>go('feed'));on('tofam',()=>{span='kun';go('fam')});on('leave',()=>go('bye'));on('share',e=>{if(tg?.initData&&tg.openTelegramLink){e.preventDefault();tg.openTelegramLink(e.currentTarget.href)}})}
 function board(){
  const pics=view==='bpic';app.className='kid';
  app.innerHTML=`<nav class="bar"><button class="back" id="back">Orqaga</button></nav><section class="map"><div class="cap" id="cap" role="status"><h1>${pics?'Rasmni bosing':'Harfni bosing'}</h1></div>
@@ -513,7 +594,7 @@ function hquiz(){
   if(first)hq.score++;b.className='ok';document.querySelectorAll('.opts button').forEach(x=>x.disabled=true);n.textContent=`To'g'ri: ${lat(w,v)}, ${VOW[v][2].toLowerCase()}`;
   stop();if(read)play(vid(w,v));timer2=setTimeout(()=>{hq.n++;hquiz()},read?2300:1300)}));
  if(!read)play(vid(w,v))}
-function mark(k){store[k]=[...new Set([...doneL(k),les])];save()}
+function mark(k){if(!doneL(k).includes(les))learn(4);store[k]=[...new Set([...doneL(k),les])];save()}
 function draw(){
  const c=document.getElementById('cv'),x=c.getContext('2d'),q=devicePixelRatio||1,b=c.getBoundingClientRect();
  c.width=b.width*q;c.height=b.height*q;x.scale(q,q);x.lineWidth=13;x.lineCap=x.lineJoin='round';x.strokeStyle=x.fillStyle='#e23d3d';
@@ -575,10 +656,10 @@ function on(id,f){document.getElementById(id)?.addEventListener('click',f)}
 function go(v){stop();clearTimeout(timer2);view=v;i=0;scrollTo(0,0);
  try{v==='home'||v==='bism'?tg?.BackButton?.hide():tg?.BackButton?.show()}catch{}
  if(v==='lquiz')lq=null;if(v==='feed')ses=null;try{v==='feed'?tg?.disableVerticalSwipes?.():tg?.enableVerticalSwipes?.()}catch{}if(v==='hquiz')hq=null;if(v==='quiz'){quiz={q:shuffle(ADULTS),n:0,score:0};ask()}else show()}
-const show=()=>({home,bism,bye,map,kmap:map,let:letter,klet:kletter,feed,fin:result,bpic:board,blet:board,har,khar:har,hquiz,lquiz,kid:lesson,adult:lesson})[view]();
+const show=()=>({home,fam:family,bism,bye,map,kmap:map,let:letter,klet:kletter,feed,fin:result,bpic:board,blet:board,har,khar:har,hquiz,lquiz,kid:lesson,adult:lesson})[view]();
 const up=()=>go({let:'map',lquiz:'map',adult:'map',quiz:'map',klet:'kmap',kid:'kmap',har:'map',hquiz:'map',khar:'kmap',bpic:'kmap',blet:'kmap'}[view]||'home');
 if(tg?.initData){document.documentElement.dataset.theme=tg.colorScheme;tg.onEvent('themeChanged',()=>document.documentElement.dataset.theme=tg.colorScheme);tg.BackButton.onClick(()=>up())}
-const start=s=>{if(['home','map','kmap','let','klet','bpic','blet','har','khar','kid','adult'].includes(s?.view)){view=s.view;i=s.i|0;les=s.les|0}show()};
+const start=s=>{sync();if(['home','fam','map','kmap','let','klet','bpic','blet','har','khar','kid','adult'].includes(s?.view)){view=s.view;i=s.i|0;les=s.les|0}show()};
 window.claude?.hot?.snapshot?.(()=>({view,i,les}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start();
 try{tg?.ready();tg?.expand()}catch{}
