@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Oilaviy arab tili</title>
-<meta name="claude:search" content="O'zbekcha oilaviy arab tili kursi: noldan arab alifbosi. Kattalar 28 harfni tinglaydi, barmoq bilan yozadi va mashq qiladi; Bolajon bo'limida ota-ona harf yoki so'zni eshittirib, o'yin o'ynaydi. Sariq va ko'k katta maydonlar. Arabic alphabet course for beginners and families, Qur'an reading path.">
+<meta name="claude:search" content="O'zbekcha oilaviy arab tili kursi: noldan arab alifbosi. Kattalar 28 harfni tinglaydi, yozadi, so'ng fatha, kasra, damma bilan o'qiydi; Bolajon bo'limida ota-ona harf yoki so'zni eshittirib, o'yin o'ynaydi. Sariq va ko'k katta maydonlar. Arabic alphabet course for beginners and families, Qur'an reading path.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Noto+Naskh+Arabic:wght@500;700&display=swap">
@@ -56,6 +56,12 @@ ol.road{list-style:none;margin:0;padding:0 4px}.road li{padding:10px 0;border-to
 .forms{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;direction:rtl}.forms.two{grid-template-columns:repeat(2,1fr)}
 .forms div{background:#ffffff26;border-radius:14px;padding:4px 2px 8px;font-size:14px;direction:ltr}.forms [lang=ar]{display:block;font-size:34px;font-weight:700;line-height:1.6}
 .big{grid-template-columns:1fr 1fr}.big button{font-size:56px;font-weight:700;padding:8px;line-height:1.5}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;direction:rtl}
+.tri button{background:#fff;color:var(--dark);padding:10px 4px 12px;direction:ltr;font-weight:700;border-radius:20px}.tri [lang=ar]{display:block;font-size:56px;font-weight:700;line-height:2.1}
+.tri small{display:block;font-size:14px;font-weight:500}.rd{font-size:26px;line-height:1.2}
+.ask{font-size:88px;font-weight:700;line-height:2.1!important;background:#fff;color:var(--dark);border-radius:24px;width:100%;max-width:240px;margin:6px 0 10px}
+.big button{font-size:46px;line-height:2.1}#ph{grid-template-columns:1fr}
+.lat{grid-template-columns:repeat(3,1fr)}.lat button{font-size:26px}
 </style>
 </head>
 <body>
@@ -152,7 +158,14 @@ const PLAY=["Harfni ovoz chiqarib ayting va bolaning kaftiga barmog'ingiz bilan 
 "Yuzma-yuz o'tiring. Tovushni sekin ayting, bola og'zingizga qarasin, keyin javobini kuting.",
 "Harfni qo'shiqdek cho'zib ayting va bolani ohista tebrating.",
 "Harfni aytib, birga qarsak chaling: bitta harf, bitta qarsak."];
-const ROAD=[["Harakatlar","Fatha, kasra, damma: harf “ba, bi, bu” bo'lib o'qiladi"],["Harflarni ulash","Birinchi so'zlarni o'zingiz o'qiysiz"],["Sukun, tashdid, tanvin, cho'ziq unlilar","Qur'on matnidagi barcha asosiy belgilar"],["Qisqa suralar va tajvid","Fotiha va kichik suralardan boshlab"],["Til: so'z, grammatika, suhbat","O'qiganingizni tushunish"]];
+const ROAD=[["Harflarni ulash","Birinchi so'zlarni o'zingiz o'qiysiz"],["Sukun, tashdid, tanvin, cho'ziq unlilar","Qur'on matnidagi barcha asosiy belgilar"],["Qisqa suralar va tajvid","Fotiha va kichik suralardan boshlab"],["Til: so'z, grammatika, suhbat","O'qiganingizni tushunish"]];
+// 2-bosqich: undoshning o'zbekcha yozilishi. Ovozlar harakat.js faylida: v_ba_a, v_ba_i, v_ba_u, v_ba_all.
+const CON={alif:'',ba:'b',ta:'t',tha:'s',jim:'j',ha:'h',kha:'x',dal:'d',dhal:'z',ra:'r',zay:'z',sin:'s',shin:'sh',sad:'s',dad:'d',tta:'t',zza:'z',ayn:"'",ghayn:"g'",fa:'f',qaf:'q',kaf:'k',lam:'l',mim:'m',nun:'n',hah:'h',waw:'w',ya:'y'};
+const VOW=[['a','\u064E','Fatha'],['i','\u0650','Kasra'],['u','\u064F','Damma']];
+const key=w=>w.id.slice(2),syl=(w,v)=>(key(w)==='alif'?(v===1?'إ':'أ'):w.ch)+VOW[v][1],lat=(w,v)=>CON[key(w)]+VOW[v][0],vid=(w,v)=>`v_${key(w)}_${VOW[v][0]}`;
+const HEAVY=['kha','sad','dad','tta','zza','ghayn','qaf'];
+let vload=null;
+const loadV=()=>vload||(vload=new Promise((ok,no)=>{const e=document.createElement('script');e.src='harakat.js';e.onload=ok;e.onerror=()=>{vload=null;e.remove();no()};document.head.append(e)}));
 const D='#17204a';
 const PIC={
 halib:`<path d="M62 42h76l-9 130q-1 10-11 10H82q-10 0-11-10z" fill="#dff0ff"/><path d="M65 74q18-10 35 0t35-2l-7 98q0 6-7 6H79q-7 0-7-6z" fill="#fff"/><path d="M118 74q9 1 17-2l-7 98q0 6-7 6h-14z" fill="#d5dcf2"/><path d="M62 42h76l-1 10H63z" fill="#9cc7f2"/><path d="M92 60 118 12l10 5-24 45z" fill="#e23d3d"/>`,
@@ -165,11 +178,11 @@ const pic=k=>`<svg viewBox="0 0 200 200" aria-hidden="true">${PIC[k]}</svg>`;
 const app=document.getElementById('app'),tg=window.Telegram?.WebApp;
 let store={};try{store=JSON.parse(localStorage.getItem('oila1')||'{}')||{}}catch{}
 const save=()=>{try{localStorage.setItem('oila1',JSON.stringify(store))}catch{}};
-let view='home',i=0,les=0,quiz=null,lq=null,timer=0;
+let view='home',i=0,les=0,quiz=null,lq=null,hq=null,timer=0,timer2=0;
 const player=new Audio();
 function stop(){clearTimeout(timer);player.onended=null;player.pause()}
 function play(id,times=1){
- stop();player.src=AUDIO[id];
+ stop();if(!AUDIO[id]){const n=document.getElementById('note');loadV().then(()=>{if(n)n.textContent='Ovoz tayyor. Eshitishni bosing.'},()=>{if(n)n.textContent="Ovoz yuklanmadi. Internetni tekshirib, yana bosing."});if(n)n.textContent='Ovoz yuklanmoqda.';return}player.src=AUDIO[id];
  player.onended=()=>{if(--times>0)timer=setTimeout(()=>player.play().catch(fail),1500)};
  player.play().catch(fail)}
 function fail(e){if(e.name==='AbortError')return;const n=document.getElementById('note');if(n)n.textContent="Ovoz chiqmadi. Tugmani yana bir marta bosing."}
@@ -180,19 +193,22 @@ function home(){
  const n=doneL('ld').length,k=doneL('kd').length;
  app.className='';
  app.innerHTML=`<header class="top"><h1>Oilaviy arab tili</h1><p>Alifbodan Qur'on o'qishgacha, noldan boshlab.</p></header>
- <div class="doors"><button class="door adult" id="a"><span><b>Kattalar</b>Harfni tinglaysiz, yozasiz va mashq qilasiz.<em>${n?`Alifbo: ${n}/7 dars tugadi`:'1-dars: ا ب ت ث'}</em></span><i>${pic('talk')}</i></button>
+ <div class="doors"><button class="door adult" id="a"><span><b>Kattalar</b>Harfni tinglaysiz, yozasiz va mashq qilasiz.<em>${doneL('hd').length?`Harakatlar: ${doneL('hd').length}/7 dars tugadi`:n?`Alifbo: ${n}/7 dars tugadi`:'1-dars: ا ب ت ث'}</em></span><i>${pic('talk')}</i></button>
  <button class="door kid" id="k"><span><b>Bolajon</b>Siz eshittirasiz, bolangiz siz bilan o'ynaydi.<em>${k?`Harflar: ${k}/7 dars`:"Harflar va 5 ta so'z"}</em></span><i>${pic('qitta')}</i></button></div>`;
  on('a',()=>go('map'));on('k',()=>go('kmap'))}
 function map(){
- const kid=view==='kmap',d=doneL(kid?'kd':'ld');let cur=[0,1,2,3,4,5,6].find(n=>!d.includes(n));
+ const kid=view==='kmap',d=doneL(kid?'kd':'ld'),d2=doneL(kid?'kh':'hd'),cur2=d.length>6?[0,1,2,3,4,5,6].find(n=>!d2.includes(n)):-1;let cur=[0,1,2,3,4,5,6].find(n=>!d.includes(n));
  app.className=kid?'kid':'adult';
- app.innerHTML=`<nav class="bar"><button class="back" id="back">Bosh sahifa</button></nav><section class="map"><h1>${kid?'Bolajon':'Alifbo: 28 harf'}</h1>
+ app.innerHTML=`<nav class="bar"><button class="back" id="back">Bosh sahifa</button></nav><section class="map"><h1>${kid?'Bolajon':'Darslar'}</h1>
  <p>${kid?"Kuniga bir-ikki harf yetadi. Telefon sizda tursin, bola ekranga emas, sizga qarasin.":"Arabcha o'ngdan chapga yoziladi. Kuniga bitta dars qiling, xohlasangiz takrorlang."}</p>
+ <h2>${kid?'Harflar':'1-bosqich. Alifbo: 28 harf'}</h2>
  ${[0,1,2,3,4,5,6].map(n=>`<button class="les ${n===cur?'now':''}" id="m${n}"><b>${n+1}-dars</b><span lang="ar">${lets(n).map(x=>x.ch).join(' ')}</span><small>${d.includes(n)?'Tugatilgan':n===cur?'Shu yerdan davom eting':lets(n).map(x=>x.name.split(' ')[0]).join(', ')}</small></button>`).join('')}
+ <h2>${kid?"Ba, bi, bu qo'shig'i":'2-bosqich. Harakatlar: ba, bi, bu'}</h2>${kid||d.length>6?'':"<p style='margin:0 4px 4px'>Avval alifboni tugatsangiz, bu bosqich oson bo'ladi.</p>"}
+ ${[0,1,2,3,4,5,6].map(n=>`<button class="les ${n===cur2?'now':''}" id="h${n}"><b>${n+1}-dars</b><span lang="ar">${lets(n).map((x,k)=>syl(x,k%3)).join(' ')}</span><small>${d2.includes(n)?'Tugatilgan':n===cur2?'Shu yerdan davom eting':lets(n).map((x,k)=>lat(x,k%3)).join(', ')}</small></button>`).join('')}
  <h2>${kid?"So'zlar":'Kundalik iboralar'}</h2><button class="les" id="ph"><b>${kid?"5 ta so'z: sut, to'p, mushuk, kitob, olma":'Salomlashish va uydagi gaplar'}</b><small>${kid?"Buyum bilan o'yin":"Quloq o'rgansin: harflar bilan yonma-yon tinglang"}</small></button>
- ${kid?'':`<h2>Alifbodan keyingi yo'l</h2><ol class="road">${ROAD.map(x=>`<li><b>${x[0]}</b>${x[1]}</li>`).join('')}</ol><p style="margin-top:12px">Bu bo'limlar keyin qo'shiladi.</p>`}
- <p class="cred">Harflar ovozi: Mufti Mohammed Ghiyas Mohiuddin, “Al Qaida Al Nooraniya”, Qamar Apps, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Boshi va oxiridagi sukunat kesilgan, ovoz balandligi tenglashtirilgan. So'z va iboralar ovozi sun'iy.</p></section>`;
- on('back',()=>go('home'));for(let n=0;n<7;n++)on('m'+n,()=>{les=n;go(kid?'klet':'let')});on('ph',()=>go(kid?'kid':'adult'))}
+ ${kid?'':`<h2>Keyingi bosqichlar</h2><ol class="road">${ROAD.map(x=>`<li><b>${x[0]}</b>${x[1]}</li>`).join('')}</ol><p style="margin-top:12px">Bu bo'limlar keyin qo'shiladi.</p>`}
+ <p class="cred">Harflar ovozi: Mufti Mohammed Ghiyas Mohiuddin, “Al Qaida Al Nooraniya”, Qamar Apps, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Yozuvlar bo'laklarga ajratilgan, sukunat kesilgan, ovoz balandligi tenglashtirilgan. So'z va iboralar ovozi sun'iy.</p></section>`;
+ on('back',()=>go('home'));for(let n=0;n<7;n++)on('m'+n,()=>{les=n;go(kid?'klet':'let')});for(let n=0;n<7;n++)on('h'+n,()=>{les=n;go(kid?'khar':'har')});on('ph',()=>go(kid?'kid':'adult'))}
 const Z='\u200d';
 function letter(){
  const kid=view==='klet',L=lets(les),w=L[i],last=i===3,two=ONLY2.includes(w.ch);
@@ -210,6 +226,42 @@ function letter(){
  on('back',up);on('play',()=>play(w.id));on('thrice',()=>play(w.id,3));
  on('prev',()=>{if(i){stop();i--;letter()}});
  on('next',()=>{stop();if(!last){i++;letter();scrollTo(0,0)}else if(kid){mark('kd');go('kmap')}else go('lquiz')})}
+function har(){
+ const kid=view==='khar',L=lets(les),w=L[i],last=i===3,k=key(w);loadV().catch(()=>{});
+ app.className=kid?'kid':'adult';
+ const tip=k==='alif'?"Harakat olgan alif aslida hamza (ء) deb ataladi. Kasrada hamza alif ostiga tushadi.":k==='ayn'?"' belgisi ayn tovushini bildiradi: tomoq o'rtasidan, qoriga taqlid qilib ayting.":k==='ra'?"Fatha va dammada “r” yo'g'on, kasrada ingichka aytiladi.":HEAVY.includes(k)?"Bu harf yo'g'on: fatha bilan “a” tovushi “o”ga yaqin eshitiladi.":'';
+ app.innerHTML=`<nav class="bar"><button class="back" id="back">Darslar</button><span>${les+1}-dars, ${i+1} / 4</span></nav>
+ <section class="stage"><h1>${w.name}</h1><p>${kid?"Qo'shiqdek ayting: "+[0,1,2].map(v=>lat(w,v)).join(', ')+'.':"Har birini bosib tinglang va qaytaring. Qori harf nomini, belgi nomini, keyin bo'g'inni aytadi."}</p>
+ <div class="tri">${VOW.map((v,n)=>`<button id="v${n}"><span lang="ar">${syl(w,n)}</span><span class="rd">${lat(w,n)}</span><small>${v[2]}</small></button>`).join('')}</div>
+ <div class="row" style="margin-top:0"><button class="go" id="play">Hammasi</button><button class="alt" id="thrice">3 marta eshitish</button></div>
+ ${kid?`<div class="game"><b>Birga o'ynang</b>${["Bolani tizzangizga o'tqazing. Har bo'g'inda bir marta ohista sakrating.","Uch marta qarsak chaling: har bo'g'inga bittadan. Keyin bolaning qo'lini ushlab takrorlang.","Bo'g'inlarni avval shivirlab, keyin odatdagi ovozda ayting. Bola qaysi biriga kulishini kuzating.","Bolaga yuzma-yuz ayting va javob kutib turing. U nima desa ham, quvonib qaytaring."][i]}</div>`
+ :les===0&&i===0?`<div class="game"><b>Uchta belgi, uchta unli</b>Fatha harf ustidagi qiya chiziq: “a”. Kasra harf ostidagi qiya chiziq: “i”. Damma harf ustidagi kichik vov: “u”. Unli qisqa aytiladi.<br>${tip}</div>`:tip?`<div class="game">${tip}</div>`:''}
+ <p class="note" id="note" role="status"></p>
+ <div class="row"><button class="alt" id="prev" ${i?'':'disabled style="visibility:hidden"'}>Oldingi</button><button class="go" id="next">${last?(kid?'Tugatish':'Mashqni boshlash'):'Keyingi'}</button></div></section>`;
+ on('back',up);VOW.forEach((v,n)=>on('v'+n,()=>play(vid(w,n))));on('play',()=>play(`v_${k}_all`));on('thrice',()=>play(`v_${k}_all`,3));
+ on('prev',()=>{if(i){stop();i--;har()}});
+ on('next',()=>{stop();if(!last){i++;har();scrollTo(0,0)}else if(kid){mark('kh');go('kmap')}else go('hquiz')})}
+// 2-bosqich mashqi: toq savolda o'qiladi, juft savolda tinglab topiladi.
+function hquiz(){
+ app.className='adult';
+ if(!hq){const now=shuffle(lets(les)),old=shuffle(LET.slice(0,les*4)).slice(0,4);hq={q:[...now,...(old.length?old:shuffle(now))].map((w,n)=>({w,v:Math.random()*3|0,read:n%2===0})),n:0,score:0}}
+ if(hq.n===hq.q.length){
+  const ok=hq.score>=6;if(ok)mark('hd');
+  app.innerHTML=`<section class="stage" style="justify-content:center"><h1>${hq.score} / 8 to'g'ri</h1><p>${ok?(les<6?"Dars tugadi. Endi keyingi 4 ta harfni harakat bilan o'qing.":"Endi har bir harfni a, i, u bilan o'qiy olasiz. Keyingi bosqich: harflarni ulash."):"Darsni tugatish uchun 6 ta to'g'ri javob kerak. Bo'g'inlarni yana bir marta tinglang."}</p>
+  <div class="row" style="margin-top:12px"><button class="alt" id="back">Darslar</button><button class="go" id="again">${ok?'Yana mashq qilish':"Darsni takrorlash"}</button></div></section>`;
+  on('back',()=>go('map'));on('again',()=>go(ok?'hquiz':'har'));return}
+ const {w,v,read}=hq.q[hq.n];let first=true;
+ const other=shuffle(LET.slice(0,les*4+4).filter(x=>x!==w))[0];
+ const opts=read?[0,1,2].map(n=>({ok:n===v,t:lat(w,n)})):shuffle([0,1,2].map(n=>({ok:n===v,t:syl(w,n)})).concat({ok:false,t:syl(other,v)}));
+ app.innerHTML=`<nav class="bar"><button class="back" id="back">Darslar</button><span>${hq.n+1} / 8</span></nav>
+ <section class="stage"><h1>${read?"Qanday o'qiladi?":"Qaysi bo'g'in?"}</h1>${read?`<div class="ask" lang="ar">${syl(w,v)}</div>`:`<p>Tinglang va to'g'ri yozuvni tanlang.</p><button class="go" id="play" style="width:100%;padding:18px;margin:14px 0">Eshitish</button>`}
+ <div class="opts ${read?'lat':'big'}">${opts.map((o,k)=>`<button id="o${k}" ${read?'':'lang="ar"'}>${o.t}</button>`).join('')}</div><p class="note" id="note" role="status"></p></section>`;
+ on('back',()=>go('map'));on('play',()=>play(vid(w,v)));
+ opts.forEach((o,k)=>on('o'+k,e=>{const b=e.currentTarget,n=document.getElementById('note');
+  if(!o.ok){first=false;b.className='no';b.disabled=true;n.textContent=read?"Belgiga qarang: ustidami, ostidami?":"Bu emas. Yana eshitib ko'ring.";return}
+  if(first)hq.score++;b.className='ok';document.querySelectorAll('.opts button').forEach(x=>x.disabled=true);n.textContent=`To'g'ri: ${lat(w,v)}, ${VOW[v][2].toLowerCase()}`;
+  stop();if(read)play(vid(w,v));timer2=setTimeout(()=>{hq.n++;hquiz()},read?2300:1300)}));
+ if(!read)play(vid(w,v))}
 function mark(k){store[k]=[...new Set([...doneL(k),les])];save()}
 function draw(){
  const c=document.getElementById('cv'),x=c.getContext('2d'),q=devicePixelRatio||1,b=c.getBoundingClientRect();
@@ -269,13 +321,13 @@ function ask(){
   stop();timer=setTimeout(()=>{quiz.n++;ask()},1500)}));
  play(w.id)}
 function on(id,f){document.getElementById(id)?.addEventListener('click',f)}
-function go(v){stop();view=v;i=0;scrollTo(0,0);
+function go(v){stop();clearTimeout(timer2);view=v;i=0;scrollTo(0,0);
  try{v==='home'?tg?.BackButton?.hide():tg?.BackButton?.show()}catch{}
- if(v==='lquiz')lq=null;if(v==='quiz'){quiz={q:shuffle(ADULTS),n:0,score:0};ask()}else show()}
-const show=()=>({home,map,kmap:map,let:letter,klet:letter,lquiz,kid:lesson,adult:lesson})[view]();
-const up=()=>go({let:'map',lquiz:'map',adult:'map',quiz:'map',klet:'kmap',kid:'kmap'}[view]||'home');
+ if(v==='lquiz')lq=null;if(v==='hquiz')hq=null;if(v==='quiz'){quiz={q:shuffle(ADULTS),n:0,score:0};ask()}else show()}
+const show=()=>({home,map,kmap:map,let:letter,klet:letter,har,khar:har,hquiz,lquiz,kid:lesson,adult:lesson})[view]();
+const up=()=>go({let:'map',lquiz:'map',adult:'map',quiz:'map',klet:'kmap',kid:'kmap',har:'map',hquiz:'map',khar:'kmap'}[view]||'home');
 if(tg?.initData){document.documentElement.dataset.theme=tg.colorScheme;tg.onEvent('themeChanged',()=>document.documentElement.dataset.theme=tg.colorScheme);tg.BackButton.onClick(()=>up())}
-const start=s=>{if(['map','kmap','let','klet','kid','adult'].includes(s?.view)){view=s.view;i=s.i|0;les=s.les|0}show()};
+const start=s=>{if(['map','kmap','let','klet','har','khar','kid','adult'].includes(s?.view)){view=s.view;i=s.i|0;les=s.les|0}show()};
 window.claude?.hot?.snapshot?.(()=>({view,i,les}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start();
 try{tg?.ready();tg?.expand()}catch{}
