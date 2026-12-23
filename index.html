@@ -105,6 +105,11 @@ ol.road{list-style:none;margin:0;padding:0 4px}.road li{padding:10px 0;border-to
 .rank .me{background:#fff;color:var(--dark);box-shadow:0 0 0 3px #ffcb3d}.fam .map .sum{margin:14px 4px 0}
 .fld{display:grid;gap:4px;font-weight:700}.fld input{font:inherit;font-size:19px;color:var(--dark);background:#edf1ff;border:0;border-radius:14px;padding:10px 14px;min-height:50px;width:100%}.fld input:focus-visible{outline:4px solid var(--red)}#fc{text-transform:uppercase;letter-spacing:.12em}
 .push p{font-size:16px}.push .alt{background:#e3e8fb;font-weight:700}.push .note{color:#b3202a}.push+.push{margin-top:12px}.code{font-size:26px;font-weight:800;letter-spacing:.12em}
+.fam .map h1{margin:6px 4px 0}.rank .wait{background:none;box-shadow:inset 0 0 0 2px #ffffff40}.rank .wait .av{background:#ffffff33!important;color:#fff}
+.rank .snd{grid-row:span 2;grid-column:3;grid-row-start:1;background:#ffcb3d;color:var(--dark);font-weight:700;padding:0 16px;display:grid;place-items:center;min-height:46px;border-radius:14px;text-decoration:none}.rank .wait small{grid-column:2}
+.rank .rm{grid-column:2/-1;justify-self:start;min-height:44px;padding:0;font-weight:700;text-decoration:underline}
+.push[hidden]{display:none}.plus{width:100%;margin-top:12px;background:#ffcb3d;color:var(--dark);font-weight:800;font-size:19px;padding:12px}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{background:#e3e8fb;font-weight:700;padding:0 16px;min-height:46px}
+.two2{display:grid;grid-template-columns:1fr auto;gap:8px}.two2 button{padding:0 18px}
 .fams{display:flex;align-items:center;gap:12px;width:calc(100% - 32px);margin:0 16px 16px;padding:10px 16px;background:var(--soft);border-radius:22px;text-align:start}.fams span{flex:1}.fams b,.fams small{display:block;line-height:1.25}.fams small{font-size:15px;margin-top:2px}
 .fams div{display:flex}.fams .av{width:36px;height:36px;font-size:16px;margin-inline-start:-8px;box-shadow:0 0 0 3px var(--soft)}
 </style>
@@ -327,6 +332,7 @@ const shuffle=a=>{a=[...a];for(let k=a.length-1;k>0;k--){const j=Math.random()*(
 const doneL=m=>store[m]||[];
 const lets=n=>LET.slice(n*4,n*4+4);
 function home(){
+ if(invite&&online())return go('inv');
  const n=doneL('ld').length,k=doneL('kd').length;
  app.className='';
  app.innerHTML=`<header class="top"><h1>Oilaviy arab tili</h1><button class="out" id="out">Chiqish</button><p>Assalomu alaykum. ${hail()}!</p></header>
@@ -389,15 +395,15 @@ const today=()=>{store.log=store.log||{};return store.log[dayNo()]=store.log[day
 const learn=n=>{today().n+=n;save();sync()};
 const API=/*API*/'https://catgsuqgydvrhrsbqukl.supabase.co/functions/v1/oila',online=()=>API&&tg?.initData;
 // a: sync, new (oila ochish), join (kod bilan), leave. Javob: oila a'zolari va o'zimning saqlangan kunlarim.
-let busy=0,lastSync=0;
+let busy=0,lastSync=0,seq=0;
 async function sync(a='sync',x={}){
- if(!online()||(busy&&a==='sync'))return null;busy++;lastSync=Date.now();
+ if(!online()||(busy&&a==='sync'))return null;busy++;lastSync=Date.now();const my=++seq;
  try{const t=dayNo(),days={};for(const d in store.log||{})if(+d>t-(a==='sync'&&store.synced?8:400))days[d]=store.log[d];
-  const q=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({i:tg.initData,a,t,days,name:store.name,...x})}),j=await q.json();
-  if(j.error)return j;
+  const q=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({i:tg.initData,a,t,days,name:store.name||tg.initDataUnsafe?.user?.first_name,...x})}),j=await q.json();
+  if(j.error||a==='peek'||a==='sync'&&my!==seq)return j;
   store.synced=1;store.log=store.log||{};for(const d in j.mine){const o=store.log[d]=store.log[d]||{n:0,s:0},m=j.mine[d];o.n=Math.max(o.n,m.n);o.s=Math.max(o.s,m.s)}
-  if(!store.name&&j.code)store.name=j.m.find(m=>m.me)?.name;store.fam=j.code?{code:j.code,t:j.t,m:j.m.filter(m=>!m.me),c:j.m.find(m=>m.me)?.c||0}:null;save();
-  if(view==='home'||view==='fam'&&!document.querySelector('.fld'))show();return j}
+  if(j.code)store.name=j.m.find(m=>m.me)?.name;store.fam=j.code?{code:j.code,group:j.group,own:j.own,inv:j.inv||[],me:j.m.find(m=>m.me)?.id,t:j.t,m:j.m.filter(m=>!m.me),c:j.m.find(m=>m.me)?.c||0}:null;save();
+  if(view==='home'||view==='fam'&&!document.querySelector('.fld,[data-ok]'))show();return j}
  catch{return{error:'net'}}finally{busy--}}
 setInterval(()=>{if(!document.hidden&&store.fam&&Date.now()-act<6e4&&Date.now()-lastSync>(view==='fam'?15e3:6e4))sync()},5000);
 document.addEventListener('visibilitychange',()=>{save();sync()});
@@ -413,47 +419,62 @@ const COL=['#ffcb3d','#ff9db0','#8fd3ff','#9fe3b4','#d9c2ff','#ffb87a','#a8ece6'
 const total=(_,p)=>{const o={n:0,s:0},t=dayNo();for(let d=since(p);d<=t;d++){const l=store.log?.[d];if(l){o.n+=l.n;o.s+=l.s}}return o};
 const myName=()=>store.name||tg?.initDataUnsafe?.user?.first_name||'Siz';
 // Saqlangan jadval eski kundan qolgan bo'lsa, "Bugun" ustuni nol deb olinadi.
-const ranks=p=>[...(store.fam?.m||[]).map(m=>{const v=since(p)>store.fam.t?[0,0]:m[p];return{name:m.name,c:COL[m.c%8],n:+v[0],s:+v[1]}}),{name:myName(),c:COL[(store.fam?.c||0)%8],me:1,...total(null,p)}].sort((a,b)=>b.n-a.n||b.s-a.s);
+const ranks=p=>[...(store.fam?.m||[]).map(m=>{const v=since(p)>store.fam.t?[0,0]:m[p];return{id:m.id,name:m.name,c:COL[m.c%8],n:+v[0],s:+v[1]}}),{name:myName(),c:COL[(store.fam?.c||0)%8],me:1,...total(null,p)}].sort((a,b)=>b.n-a.n||b.s-a.s);
 const esc=t=>t.replace(/[&<>"]/g,c=>`&#${c.charCodeAt()};`);
 const av=x=>`<i class="av" style="background:${x.c}" aria-hidden="true">${esc([...x.name][0])}</i>`;
 const ERR={code:"Bunday kod topilmadi. Harflarni tekshirib, yana yozing.",full:"Bu oilada joy qolmagan.",auth:"Ilovani yopib, botdagi Darslar tugmasidan qayta oching.",net:"Internet yo'q yoki server javob bermadi. Yana urining."};
+let adding=false,edit=false,invite=tg?.initDataUnsafe?.start_param||'',peek=null;
+const FOOT=`<p class="note" id="note" role="status"></p>`;
+const tell=t=>{const n=document.getElementById('note');if(n)n.textContent=t};
+// Server so'rovi: tugma o'chadi, xato bo'lsa sababi yoziladi.
+async function act2(b,a,x,done){if(b)b.disabled=true;tell('Bir soniya...');const j=await sync(a,x);
+ if(j&&!j.error){buzz('success');done(j)}else{if(b)b.disabled=false;buzz('error');tell(ERR[j?.error]||ERR.net)}}
+const link=c=>'https://t.me/alifoila_bot?startapp='+c;
+const share=x=>`https://t.me/share/url?url=${encodeURIComponent(link(x.code))}&text=${encodeURIComponent(`${x.name}, arab tilini birga o'rganamiz. "${store.fam.group}" guruhimizga qo'shiling: havolani bosing.\nHavola ochilmasa, @alifoila_bot da Darslar, keyin "Guruh" ga kirib, shu kodni yozing: ${x.code}`)}`;
+const openLink=e=>{if(tg?.initData&&tg.openTelegramLink){e.preventDefault();tg.openTelegramLink(e.currentTarget.href)}};
+// Taklif havolasidan kelgan odam: bitta tugma bilan qo'shiladi.
+function invited(){
+ app.className='gate on';
+ const draw=()=>{app.innerHTML=`<section class="stage"><div class="sky">${BOOK}</div>${peek?.group?`<p>${esc(peek.by||'')} sizni chaqiryapti</p><h1>${esc(peek.group)}</h1><p>Guruhda hamma bir-birining qancha ilm olgani va qancha vaqt o'rganganini ko'radi.${peek.other?` Qo'shilsangiz, hozirgi “${esc(peek.other)}” guruhidan chiqasiz.`:''}</p>
+ <button class="go" id="yes" style="width:100%;padding:16px;font-size:20px">Guruhga qo'shilish</button><button class="wipe" id="no">Hozir emas</button>`:peek?`<h1>Taklif ochilmadi</h1><p>${peek.error==='code'?"Bu taklif eskirgan yoki ishlatilgan. Yangisini so'rang.":ERR[peek.error]||ERR.net}</p><button class="go" id="no" style="width:100%">Bosh sahifa</button>`:'<p>Taklif ochilyapti...</p>'}${FOOT}</section>`;
+  on('no',()=>{invite='';go('home')});on('yes',e=>act2(e.currentTarget,'join',{code:invite},()=>{invite='';span='kun';go('fam')}))};
+ draw();if(!peek)sync('peek',{code:invite}).then(j=>{peek=j||{error:'net'};if(view!=='inv')return;if(peek.in){invite='';sync();go('fam')}else draw()})}
 function join(){
- const me=total(null,'kun');
  app.className='fam';
- app.innerHTML=`<nav class="bar"><button class="back" id="back">Bosh sahifa</button></nav><section class="map"><h1>Oilamiz</h1><p>Kim qancha ilm olganini faqat oilangiz ko'radi.</p>
- ${online()?`<div class="push" style="margin-top:14px"><label class="fld">Ismingiz<input id="fn" maxlength="24" autocomplete="off" value="${myName()==='Siz'?'':esc(myName())}" placeholder="Masalan: Dada"></label></div>
- <div class="push"><b>Oilada birinchi bo'lsangiz</b><p>Oila oching. Sizga kod beriladi, uni oilangizga yuborasiz.</p><button class="go" id="fnew">Oila ochish</button></div>
- <div class="push"><b>Sizga kod kelgan bo'lsa</b><label class="fld">Oila kodi<input id="fc" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button class="alt" id="fjoin">Oilaga qo'shilish</button></div><p class="note" id="note" role="alert"></p>`
- :`<div class="push" style="margin-top:14px"><b>Oila jadvali Telegram ichida ochiladi</b><p>@alifoila_bot ga kirib, Darslar tugmasini bosing.</p></div>`}
- <ol class="rank"><li class="me">${av({name:myName(),c:COL[0]})}<b>${esc(myName())}</b><span class="n">${me.n} ta ilm</span><small>Bugun: <span id="myt">${hms(me.s)}</span></small></li></ol></section>`;
- on('back',()=>go('home'));
- const send=async(a,b)=>{const n=document.getElementById('fn'),note=document.getElementById('note'),name=n.value.trim(),code=document.getElementById('fc').value;
-  if(!name){note.textContent='Avval ismingizni yozing.';n.focus();return}
-  if(a==='join'&&!code.trim()){note.textContent='Oila kodini yozing.';document.getElementById('fc').focus();return}
-  b.disabled=true;note.textContent='Bir soniya...';store.name=name;const j=await sync(a,{name,code});
-  if(j&&!j.error){buzz('success');span='kun';if(view==='fam')show()}else{b.disabled=false;buzz('error');note.textContent=ERR[j?.error]||"Hozir bo'lmadi. Birozdan keyin yana urining."}};
- on('fnew',e=>send('new',e.currentTarget));on('fjoin',e=>send('join',e.currentTarget))}
+ app.innerHTML=`<nav class="bar"><button class="back" id="back">Bosh sahifa</button></nav><section class="map"><h1>Guruh</h1><p>Oilangizni qo'shing: kim qancha ilm oldi va qancha vaqt o'rgandi, hamma ko'rib turadi.</p>
+ ${online()?`<div class="push" style="margin-top:14px"><label class="fld">Guruh nomi<input id="fg" maxlength="24" autocomplete="off" value="Oilam"></label><button class="go" id="fnew">Guruh ochish</button></div>
+ <p class="sum"><button class="wipe" id="has" style="padding:0">Menga taklif kodi kelgan</button></p><div class="push" id="cd" hidden><label class="fld">Taklif kodi<input id="fc" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button class="alt" id="fjoin">Qo'shilish</button></div>${FOOT}`
+ :`<div class="push" style="margin-top:14px"><b>Guruh Telegram ichida ochiladi</b><p>@alifoila_bot ga kirib, Darslar tugmasini bosing.</p></div>`}</section>`;
+ on('back',()=>go('home'));on('has',()=>{const c=document.getElementById('cd');c.hidden=false;document.getElementById('fc').focus()});
+ on('fnew',e=>act2(e.currentTarget,'new',{group:document.getElementById('fg').value},()=>{adding=true;if(view==='fam')show()}));
+ on('fjoin',e=>{const code=document.getElementById('fc').value.trim();if(!code){tell('Kodni yozing.');return}act2(e.currentTarget,'join',{code},()=>{if(view==='fam')show()})})}
 function family(){
  if(!store.fam)return join();
  if(Date.now()-lastSync>5e3)sync();
- const L=ranks(span),k=L.findIndex(x=>x.me),me=L[k],up1=L[k-1],w=SPAN[span][1],sum=L.reduce((a,x)=>({n:a.n+x.n,s:a.s+x.s}),{n:0,s:0}),gap=up1?up1.n-me.n+1:0;
- const W=w[0].toUpperCase()+w.slice(1);
+ const F=store.fam,inv=F.inv||[],L=ranks(span),k=L.findIndex(x=>x.me),me=L[k],up1=L[k-1],w=SPAN[span][1],W=w[0].toUpperCase()+w.slice(1);
  app.className='fam';
- app.innerHTML=`<nav class="bar"><button class="back" id="back">Bosh sahifa</button></nav><section class="map">
- <h1>Oilamiz</h1>
+ app.innerHTML=`<nav class="bar"><button class="back" id="back">Bosh sahifa</button></nav><section class="map"><h1>${esc(F.group||'Oilam')}</h1><p>${L.length} kishi${inv.length?`, ${inv.length} ta taklif kutilyapti`:''}</p>
  <div class="tabs">${Object.keys(SPAN).map(p=>`<button id="s_${p}" aria-pressed="${p===span}">${SPAN[p][0]}</button>`).join('')}</div>
- <div class="push"><b>${L.length<2?"Hozircha oilada bir o'zingizsiz":up1?`Yana ${gap} ta ilm olsangiz, ${esc(up1.name)} sizdan keyinda qoladi`:me.n?`Mashaalloh, ${w} siz oldindasiz`:"Birinchi ilmni siz oling"}</b><button class="go" id="fl">${store.last?.d===dayNo()?'Yana bir dars olish':'Bugungi darsni boshlash'}</button></div>
- <ol class="rank">${L.map((x,n)=>`<li class="${x.me?'me':''}">${av(x)}<b>${n+1}. ${esc(x.name)}${x.me?' (siz)':''}</b><span class="n">${x.n} ta ilm</span>${x.me||x.n||x.s?`<small ${x.me?'id="myt"':''}>${hms(x.s)}</small>`:`<small>${W} hali boshlamadi</small>`}</li>`).join('')}</ol>
- <div class="push" style="margin-top:12px"><b>Oilani chaqiring</b><p>Kod: <span class="code">${store.fam.code}</span></p><a class="link go" id="inv" href="https://t.me/share/url?url=${encodeURIComponent('https://t.me/alifoila_bot')}&text=${encodeURIComponent(`Arab tilini oilamiz bilan birga o'rganamiz.\n1. Botni oching va Darslar tugmasini bosing.\n2. "Oilamiz" ga kiring.\n3. Shu kodni yozing: ${store.fam.code}`)}">Taklif yuborish</a></div>
- <p class="sum"><b>Oilamiz ${w} ${sum.n} ta ilm oldi, alhamdulillah.</b><br>Birga sarflangan vaqt: ${hms(sum.s)}.</p>
- <p class="sum">“Xayrli ishlarda musobaqalashing.”<br><small>Oyat ma'nosi, Baqara surasi, 148</small></p>
- <p class="sum"><small>1 ta ilm: yangi o'rgangan yoki takrorlagan bitta harf yoki bo'g'in. Vaqt faqat ilovadan foydalanayotganda hisoblanadi.</small></p><button class="wipe" id="lv">Oiladan chiqish</button></section>`;
- on('inv',e=>{if(tg?.openTelegramLink){e.preventDefault();tg.openTelegramLink(e.currentTarget.href)}});
- on('lv',async e=>{const b=e.currentTarget;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Rostdan chiqasizmi? Yana bosing';return}b.disabled=true;const j=await sync('leave');if(!j||j.error){b.disabled=false;b.textContent=ERR[j?.error]||ERR.net}});
- on('back',()=>go('home'));on('fl',()=>go('feed'));Object.keys(SPAN).forEach(p=>on('s_'+p,()=>{span=p;buzz('tap');family()}))}
+ <ol class="rank">${L.map((x,n)=>`<li class="${x.me?'me':''}">${av(x)}<b>${n+1}. ${esc(x.name)}${x.me?' (siz)':''}</b><span class="n">${x.n} ta ilm</span>${x.me||x.n||x.s?`<small ${x.me?'id="myt"':''}>${hms(x.s)}</small>`:`<small>${W} hali boshlamadi</small>`}${edit&&F.own&&!x.me?`<button class="rm" data-mid="${x.id}">Guruhdan chiqarish</button>`:''}</li>`).join('')}
+ ${inv.map(x=>`<li class="wait">${av({name:x.name,c:''})}<b>${esc(x.name)}</b><small>Hali kirmadi</small><a class="snd" href="${esc(share(x))}">Yuborish</a>${edit?`<button class="rm" data-inv="${x.id}">Taklifni o'chirish</button>`:''}</li>`).join('')}</ol>
+ ${adding?`<div class="push" style="margin-top:12px"><b>Kimni qo'shasiz?</b><div class="chips">${['Ayolim','Erim','Dadam','Oyim','Akam','Ukam','Opam','Singlim'].filter(x=>!inv.some(q=>q.name===x)).map(x=>`<button data-who="${x}">${x}</button>`).join('')}</div>
+ <label class="fld" for="fw">Boshqa ism</label><div class="two2 fld"><input id="fw" maxlength="24" autocomplete="off"><button class="go" id="fadd">Qo'shish</button></div><p style="font-size:15px">Ro'yxatga qo'shib, yonidagi “Yuborish” ni bosing va o'sha odamni tanlang. U havolani bosib kiradi.</p><button class="alt" id="ok">Tayyor</button></div>`:`<button class="plus" id="plus">+ Odam qo'shish</button>`}${FOOT}
+ ${L.length>1&&!adding?`<div class="push"><b>${up1?`Yana ${up1.n-me.n+1} ta ilm olsangiz, ${esc(up1.name)} sizdan keyinda qoladi`:me.n?`Mashaalloh, ${w} siz oldindasiz`:'Birinchi ilmni siz oling'}</b><button class="go" id="fl">${store.last?.d===dayNo()?'Yana bir dars olish':'Bugungi darsni boshlash'}</button></div>`:''}
+ <p class="sum"><small>1 ta ilm: o'rgangan yoki takrorlagan bitta harf yoki bo'g'in. Vaqt faqat ilova ishlatilayotganda yuradi.</small></p>
+ <p class="sum">${edit?'<button class="wipe" id="lv" style="padding:0">Guruhdan chiqish</button> <button class="wipe" id="ed">Yopish</button>':`<button class="wipe" id="ed" style="padding:0">Guruh sozlamalari</button>`}</p></section>`;
+ const re=()=>{if(view==='fam')show()};
+ on('back',()=>{adding=edit=false;go('home')});on('fl',()=>go('feed'));Object.keys(SPAN).forEach(p=>on('s_'+p,()=>{span=p;buzz('tap');family()}));
+ on('plus',()=>{adding=true;re()});on('ok',()=>{adding=false;re()});on('ed',()=>{edit=!edit;re()});
+ const add=(b,who)=>act2(b,'add',{who},re);
+ on('fadd',e=>{const v=document.getElementById('fw').value.trim();if(!v){tell('Ismini yozing.');return}add(e.currentTarget,v)});
+ app.querySelectorAll('[data-who]').forEach(b=>b.addEventListener('click',()=>add(b,b.dataset.who)));
+ app.querySelectorAll('.snd').forEach(b=>b.addEventListener('click',openLink));
+ const sure=(b,f)=>{if(b.dataset.ok)return f();b.dataset.ok=1;b.textContent='Rostdanmi? Yana bosing'};
+ app.querySelectorAll('.rm').forEach(b=>b.addEventListener('click',()=>sure(b,()=>act2(b,'del',b.dataset.mid?{mid:b.dataset.mid}:{inv:b.dataset.inv},re))));
+ on('lv',e=>{const b=e.currentTarget;sure(b,()=>act2(b,'leave',{},()=>{edit=adding=false;re()}))})}
 function strip(){
- if(!store.fam)return `<button class="fams" id="fam"><span><b>Oilamiz</b><small>Kim qancha ilm olyapti? Oilangiz bilan birga ko'ring</small></span></button>`;const L=ranks('kun'),k=L.findIndex(x=>x.me);
- return `<button class="fams" id="fam"><span><b>Oilamiz bugun</b><small>${k?`${esc(L[0].name)} ${L[0].n} ta ilm oldi. Siz ${k+1}‑o'rindasiz`:`Siz oldindasiz: ${L[0].n} ta ilm`}</small></span><div>${L.slice(0,4).map(av).join('')}</div></button>`}
+ if(!store.fam)return `<button class="fams" id="fam"><span><b>Guruh ochish</b><small>Oilangizni qo'shing va birga ilm oling</small></span></button>`;const L=ranks('kun'),k=L.findIndex(x=>x.me);
+ return `<button class="fams" id="fam"><span><b>${esc(store.fam.group||'Oilam')}, bugun</b><small>${k?`${esc(L[0].name)} ${L[0].n} ta ilm oldi. Siz ${k+1}‑o'rindasiz`:`Siz oldindasiz: ${L[0].n} ta ilm`}</small></span><div>${L.slice(0,4).map(av).join('')}</div></button>`}
 function bism(){
  app.className='gate';
  app.innerHTML=`<section class="stage"><div class="sky">${BOOK}</div><p class="bsm" lang="ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p><p>Mehribon va rahmli Allohning nomi bilan boshlayman</p>
@@ -532,7 +553,7 @@ function result(){
  <div class="box"><b>Jami ${days.length} kun ilm oldingiz</b><div class="week">${['Du','Se','Ch','Pa','Ju','Sh','Ya'].map((d,n)=>`<span class="${days.includes(mon+n)?'y':''} ${mon+n===t?'t':''}"><i></i>${d}</span>`).join('')}</div></div>
  <p class="note" id="note" role="status">Bugunga yetarli. Endi shuni oilangizga aytib bering.</p>
  <div class="row"><a class="link go" id="share" href="https://t.me/share/url?url=${encodeURIComponent('https://t.me/alifoila_bot')}&text=${encodeURIComponent(text)}">Oilaga yuborish</a><button class="alt" id="leave">Alhamdulillah, chiqish</button></div>
- <button class="wipe" id="tofam">Oilamizni ko'rish</button><button class="wipe" id="more">Yana bir dars olish</button></section>`;
+ <button class="wipe" id="tofam">Guruhni ko'rish</button><button class="wipe" id="more">Yana bir dars olish</button></section>`;
  got.forEach((g,n)=>{if(g.x[0]==='h')loadV().catch(()=>{});on('g'+n,e=>say(e.currentTarget,g.x[0]==='h'?`v_${g.k}_all`:g.w.id));on('p'+n,e=>say(e.currentTarget,WORD[g.k].id))});
  on('back',()=>go('home'));on('more',()=>go('feed'));on('tofam',()=>{span='kun';go('fam')});on('leave',()=>go('bye'));on('share',e=>{if(tg?.initData&&tg.openTelegramLink){e.preventDefault();tg.openTelegramLink(e.currentTarget.href)}})}
 function board(){
@@ -656,7 +677,7 @@ function on(id,f){document.getElementById(id)?.addEventListener('click',f)}
 function go(v){stop();clearTimeout(timer2);view=v;i=0;scrollTo(0,0);
  try{v==='home'||v==='bism'?tg?.BackButton?.hide():tg?.BackButton?.show()}catch{}
  if(v==='lquiz')lq=null;if(v==='feed')ses=null;try{v==='feed'?tg?.disableVerticalSwipes?.():tg?.enableVerticalSwipes?.()}catch{}if(v==='hquiz')hq=null;if(v==='quiz'){quiz={q:shuffle(ADULTS),n:0,score:0};ask()}else show()}
-const show=()=>({home,fam:family,bism,bye,map,kmap:map,let:letter,klet:kletter,feed,fin:result,bpic:board,blet:board,har,khar:har,hquiz,lquiz,kid:lesson,adult:lesson})[view]();
+const show=()=>({home,inv:invited,fam:family,bism,bye,map,kmap:map,let:letter,klet:kletter,feed,fin:result,bpic:board,blet:board,har,khar:har,hquiz,lquiz,kid:lesson,adult:lesson})[view]();
 const up=()=>go({let:'map',lquiz:'map',adult:'map',quiz:'map',klet:'kmap',kid:'kmap',har:'map',hquiz:'map',khar:'kmap',bpic:'kmap',blet:'kmap'}[view]||'home');
 if(tg?.initData){document.documentElement.dataset.theme=tg.colorScheme;tg.onEvent('themeChanged',()=>document.documentElement.dataset.theme=tg.colorScheme);tg.BackButton.onClick(()=>up())}
 const start=s=>{sync();if(['home','fam','map','kmap','let','klet','bpic','blet','har','khar','kid','adult'].includes(s?.view)){view=s.view;i=s.i|0;les=s.les|0}show()};
