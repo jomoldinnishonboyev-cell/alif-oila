@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "app": {
+    "version": "0.5.0",
+    "build": 5,
+    "minBuild": 1,
+    "store": null,
+    "notes": {
+      "uz": "",
+      "en": "",
+      "ru": ""
+    }
+  },
+  "content": {
+    "edition": 5,
+    "file": "darslar-5.json",
+    "sha256": "9b86e4a4128db7951dd2a55128408a8a84fa6422e3b3a355c63e822cd823b2ac",
+    "bytes": 57842,
+    "minBuild": 5,
+    "notes": {
+      "uz": "",
+      "en": "",
+      "ru": ""
+    }
+  },
+  "notice": null,
+  "hidden": []
+}
