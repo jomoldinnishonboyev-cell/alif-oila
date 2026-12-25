@@ -1,5 +1,5 @@
 // Umumiy asos: xotira, ovoz, xatolar jurnali va kichik yordamchilar. Birinchi yuklanadi.
-const V = '11',
+const V = '12',
   API = 'https://catgsuqgydvrhrsbqukl.supabase.co/functions/v1/oila';
 const app = document.getElementById('app'),
   tg = window.Telegram?.WebApp;

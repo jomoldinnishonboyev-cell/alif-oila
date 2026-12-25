@@ -70,7 +70,9 @@ const ARCH = (x, y, w, h) =>
   `M${x} ${y + h}V${y + h * 0.42}C${x} ${y + h * 0.2} ${x + w * 0.24} ${y + h * 0.14} ${x + w / 2} ${y}C${x + w * 0.76} ${y + h * 0.14} ${x + w} ${y + h * 0.2} ${x + w} ${y + h * 0.42}V${y + h}Z`;
 // k: bino kattaligi. Ustida yozuv turadigan joylarda kichikroq chiziladi.
 function scene(part = skyOf(), k = 0.72) {
-  const c = SKY[part],
+  // Katta manzarada chetlari kesiladi: quyosh va oy gumbaz yonida turadi.
+  const near = k === 1 ? { x: 258, y: part === 'kun' || part === 'tun' ? 68 : 128 } : {},
+    c = { ...SKY[part], ...near },
     ribs = [-3, -2, -1, 0, 1, 2, 3]
       .map((k) => `M${19.5 * k} 0C${25 * k}-32 ${25 * k}-82 ${15.5 * k}-120 ${9.5 * k}-144 ${2.6 * k}-154 0-182`)
       .join(''),
@@ -94,7 +96,11 @@ function scene(part = skyOf(), k = 0.72) {
           [372, 34, 1.2],
           [18, 128, 1.2],
           [140, 118, 0.9],
+          [60, 160, 1.2],
+          [246, 158, 1],
         ]
+          // Yozuv ustiga yulduz tushmaydi: arabchada u nuqtaga o'xshab qoladi.
+          .filter(([x, y]) => (k === 1 ? y > 62 : x > 285 || y > 115))
           .map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`)
           .join('')
       : '';
