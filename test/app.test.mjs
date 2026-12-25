@@ -39,6 +39,16 @@ async function open(c, id, name, o = {}) {
               window.CLOSED = 1;
             },
             openTelegramLink: (u) => (window.LINK = u),
+            isVersionAtLeast: () => true,
+            CloudStorage: {
+              getItem: (k, f) => setTimeout(f, 20, null, localStorage['bulut_' + d.id] || ''),
+              setItem: (k, v) => (localStorage['bulut_' + d.id] = v),
+            },
+            setHeaderColor: (c) => ((window.HEAD = window.HEAD || []), HEAD.push(c)),
+            setBackgroundColor: (c) => HEAD.push(c),
+            setBottomBarColor: (c) => HEAD.push(c),
+            checkHomeScreenStatus: (f) => f('missed'),
+            addToHomeScreen: () => (window.SCREEN = 1),
             disableVerticalSwipes() {},
             enableVerticalSwipes() {},
             BackButton: { show() {}, hide() {}, onClick() {} },
@@ -50,6 +60,8 @@ async function open(c, id, name, o = {}) {
   );
   await p.goto(URL_);
   await p.click('#skip');
+  await p.waitForFunction(() => view !== 'bism');
+  if (!o.raw && (await p.evaluate(() => view)) === 'hi') for (const c of ['#c0', '#c0', '#c0']) await p.click(c);
   return p;
 }
 const answer = async (p) => {
@@ -60,7 +72,7 @@ const answer = async (p) => {
   await p.click('#next');
 };
 const lesson = async (p) => {
-  while (await p.$('.bars')) await answer(p);
+  while (await p.$('.card')) await answer(p);
 };
 const text = (p, s = '#app') => p.textContent(s),
   saved = (p, k) => p.evaluate((k) => JSON.parse(localStorage[KEY])[k], k),
@@ -95,17 +107,17 @@ ok("eski telefondagi natijalar to'liq serverga ko'chadi");
 const c2 = await phone(),
   a2 = await open(c2, 1, 'Ali');
 await a2.waitForFunction(() => store.k?.l_alif?.b === 2);
-await a2.click('#a');
+await a2.click('[data-tab=map]');
 assert.match(await text(a2, '#m0'), /Tugatilgan/);
-await a2.click('#back');
+await a2.click('[data-tab=home]');
 await a2.click('#td');
 assert.doesNotMatch(await text(a2, 'h1'), /^Alif$/);
 ok('boshqa telefonda darslar joyida turadi');
 state.delay = 900;
 const a3 = await open(await phone(), 1, 'Ali');
+assert.equal(await a3.evaluate(() => view), 'home'); // eski odamga tanishuv chiqmaydi
 await a3.click('#td');
-assert.match(await text(a3), /Natijalaringiz olinmoqda/);
-await a3.waitForSelector('.bars');
+await a3.waitForSelector('.card');
 assert.equal(await a3.evaluate(() => store.k.l_alif.b), 2);
 assert.ok(!(await a3.evaluate(() => ses.fresh.includes('l_alif'))));
 state.delay = 0;
@@ -131,13 +143,13 @@ const swipe = () =>
   });
 assert.deepEqual([await swipe(), await swipe(), await swipe()], [1, 2, 2]); // savolga javob bermay o'tib bo'lmaydi
 await answer(v);
-const card = await v.getAttribute('.bars', 'aria-label');
+const card = await v.getAttribute('.line', 'aria-label');
 await v.close();
 const v2 = await open(c1, 2, 'Vali');
 assert.match(await text(v2, '#td'), /Davom etish/);
 await shot(v2, 'chala');
 await v2.click('#td');
-assert.equal(await v2.getAttribute('.bars', 'aria-label'), card);
+assert.equal(await v2.getAttribute('.line', 'aria-label'), card);
 assert.match(card, /^4 /);
 await lesson(v2);
 await v2.waitForSelector('.got');
@@ -153,7 +165,7 @@ state.down = true;
 const c3 = await phone(),
   w = await open(c3, 3, 'Guli');
 await w.click('#td');
-await w.waitForSelector('.bars');
+await w.waitForSelector('.card');
 await lesson(w);
 await w.waitForSelector('.got');
 assert.ok((await saved(w, 'wait')) > 0);
@@ -200,15 +212,84 @@ await w.evaluate(() => {
 });
 for (let q = 0; q < 8; q++) {
   const at = await text(w, '.bar span');
-  const id = await w.evaluate(() => lq.q[lq.n].ch);
+  const id = await w.evaluate(() => qz.q[qz.n].ch);
   await w.locator('.opts button', { hasText: id }).first().click();
   await w.waitForFunction((a) => document.querySelector('.bar span')?.textContent !== a, at);
 }
-assert.match(await text(w), /8 \/ 8/);
+assert.match(await text(w), /88 tadan/);
 await until(() => sql("select n from done where uid=3 and track='ld'") === '0', 'dars belgisi yozilmadi');
 ok("mashq 8/8 bo'lganda dars tugagan deb saqlanadi");
 
-// 8. Guruh
+// 8. Pastki menyu, tanishuv, sinov savollari va profil
+await w.click('#back');
+for (const [t, h] of [
+  ['map', 'Darslar'],
+  ['kmap', 'Bolajon'],
+  ['fam', "Birga o'rganing"],
+  ['me', 'Guli'],
+  ['home', 'Guli'],
+]) {
+  await w.click(`[data-tab=${t}]`);
+  assert.equal((await text(w, 'h1')).trim(), h);
+  assert.equal(await w.getAttribute('#tabs [aria-current]', 'data-tab'), t);
+}
+await w.click('#td');
+assert.ok(!(await w.isVisible('#tabs')));
+ok('pastki menyu beshta sahifani ochadi, dars ichida yashirinadi');
+const n1 = await open(await phone(), 6, 'Yangi', { raw: 1 });
+assert.match(await text(n1), /Kim o'rganadi/);
+await shot(n1, 'tanishuv');
+await n1.click('#c1');
+await n1.click('#c1');
+await n1.click('#c1');
+assert.equal(await n1.evaluate(() => view), 'place');
+for (let q = 0; q < 10; q++) {
+  const c = await n1.evaluate(() => [qz.q[qz.n].ch, qz.n]);
+  await n1.locator('.opts button', { hasText: c[0] }).first().click();
+  await n1.waitForFunction((k) => qz.n > k, c[1]);
+}
+await n1.waitForFunction(() => /1010 tadan/.test(app.textContent));
+await n1.click('#back');
+assert.deepEqual(await n1.evaluate(() => [store.ld.length, store.pref.who, store.pref.goal, allTime().n]), [
+  7,
+  'birga',
+  10,
+  0,
+]);
+assert.ok(await n1.isVisible('#kids'));
+assert.ok(await n1.evaluate(() => build().fresh.every((x) => x[0] === 'h')));
+await until(() => sql("select count(*) from done where uid=6 and track='ld'") === '7', 'sinov natijasi yozilmadi');
+assert.ok(await n1.evaluate(() => HEAD.length && HEAD.every((c) => /^#[0-9a-f]{6}$/.test(c))));
+await n1.click('[data-tab=me]');
+assert.equal(await n1.locator('.abc .a2').count(), 28);
+await n1.click('#g15');
+assert.equal((await saved(n1, 'pref')).goal, 15);
+await n1.click('#scr');
+assert.equal(await n1.evaluate(() => SCREEN), 1);
+await shot(n1, 'profil');
+await n1.reload();
+await n1.click('#skip');
+await n1.waitForFunction(() => view === 'home');
+ok('yangi odamga tanishuv chiqadi, harf bilgan odam harakatlardan boshlaydi, tanlovlar saqlanadi');
+const b1 = await open(await phone(), 8, 'Ona', { raw: 1 });
+await b1.click('#c2');
+await b1.click('#c0');
+assert.equal(await b1.evaluate(() => view), 'kmap'); // faqat bolasi bilan: harf savoli so'ralmaydi
+assert.deepEqual(
+  await b1.evaluate(() => {
+    const t = dayNo(),
+      n = (days) => {
+        store.log = {};
+        for (const d of days) store.log[t - d] = { n: 1, s: 1, f: 1 };
+        return streak();
+      };
+    return [n([]), n([0]), n([1, 2]), n([0, 1, 2, 4]), n([2, 3])];
+  }),
+  [0, 1, 2, 3, 0],
+);
+ok("bola bilan kirgan ota-ona bolajon bo'limiga tushadi, ketma-ket kunlar to'g'ri sanaladi");
+
+// 9. Guruh
 await a.click('#fam');
 await a.click('#fnew');
 await a.waitForSelector('.chips');
@@ -228,7 +309,7 @@ const again = await open(await phone(), 5, 'Begona', { sp: code });
 await again.waitForSelector('h1:has-text("Taklif ochilmadi")');
 ok("guruh, taklif havolasi va ishlatilgan taklif to'g'ri ishlaydi");
 
-// 9. Xato bo'lsa
+// 10. Xato bo'lsa
 await u.evaluate(() => {
   store.last = { d: 1 };
   go('fin');
@@ -239,7 +320,7 @@ await u.click('#again');
 await u.waitForSelector('#bs');
 ok("xato bo'lsa tushunarli sahifa chiqadi va jurnalga yoziladi");
 
-// 10. 60 kunlik takrorlash
+// 11. 60 kunlik takrorlash
 const s = await open(await phone(), 0, '');
 for (const acc of [1, 0.85]) {
   const r = await s.evaluate((acc) => {

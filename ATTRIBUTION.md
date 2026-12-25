@@ -33,3 +33,9 @@ Hayvon va buyum rasmlari: [Fluent Emoji](https://github.com/microsoft/fluentui-e
     LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
     SOFTWARE
+
+# Belgilar manbasi
+
+Tugma va menyu belgilari: [Phosphor Icons](https://phosphoricons.com), MIT litsenziyasi, Copyright (c) 2023 Phosphor Icons. Litsenziya matni yuqoridagi bilan bir xil.
+
+Shriftlar: Onest va Noto Naskh Arabic (Google Fonts, SIL Open Font License 1.1).

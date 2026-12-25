@@ -39,6 +39,36 @@ const finished = () =>
     .filter((d) => store.log[d].f)
     .map(Number);
 
+// Ketma-ket kunlar: bugungi dars hali olinmagan bo'lsa, kechagacha sanaladi.
+const streak = () => {
+  const d = new Set(finished()),
+    from = dayNo() - (d.has(dayNo()) ? 0 : 1);
+  let n = 0;
+  while (d.has(from - n)) n++;
+  return n;
+};
+// Butun davr: ilm, soniya va dars olingan kunlar.
+const allTime = () => {
+  const o = { n: 0, s: 0, d: finished().length };
+  for (const l of Object.values(store.log || {})) {
+    o.n += l.n;
+    o.s += l.s;
+  }
+  return o;
+};
+// Harflarni biladigan odam: hamma harf tanish deb belgilanadi, takrori bir haftaga bo'linadi. Ilm balli qo'shilmaydi.
+function knowLetters() {
+  const k = mem(),
+    t = dayNo();
+  LET.forEach((w, n) => {
+    if (!k[w.id] || k[w.id].b < 2) put(w.id, 2, t + 1 + (n % 7), (Date.now() / 1000) | 0);
+  });
+  store.ld = [0, 1, 2, 3, 4, 5, 6];
+  changed();
+  save();
+  sync();
+}
+
 // Takror yig'ilib qolsa, yangi harf kamayadi va takror ko'payadi: [yangi, takror].
 const load = (due, left) =>
   !left ? [0, Math.min(Math.max(due, 8), 12)] : due > 10 ? [0, 12] : due > 6 ? [1, 8] : [2, Math.max(due, 4)];

@@ -14,8 +14,8 @@ const sounds = ({ t, x, v }) => {
 };
 function feed() {
   if (!ses && waiting()) {
-    app.className = 'feed';
-    app.innerHTML = `<section class="stage" style="justify-content:center"><h1>Natijalaringiz olinmoqda</h1><p>Bir soniya kuting.</p></section>`;
+    app.className = 'work';
+    app.innerHTML = `<section class="stage mid"><h1>Natijalaringiz olinmoqda</h1><p>Bir soniya kuting.</p></section>`;
     settled.then(() => {
       if (view === 'feed' && !ses) show();
     });
@@ -29,86 +29,77 @@ function feed() {
     w = byKey(k),
     wd = WORD[k],
     v = ses.c[ses.n].v;
-  app.className = 'feed';
+  app.className = 'work';
+  // free: javobsiz ham o'tsa bo'ladigan karta. sound: Eshitish tugmasi. auto: ochilganda o'zi aytadi.
   let body = '',
     free = false,
     opts = null,
     sound = null,
-    auto = null;
+    auto = false;
+  const hint = `<p>${rev ? 'Esingizdami?' : 'Endi toping'}</p>`;
   if (t === 'let') {
-    free = true;
-    auto = w.id;
-    body = `<p>Yangi harf</p><button class="say face" id="tp"><span lang="ar">${w.ch}</span></button><h1>${w.name}</h1><p>${w.how}</p>`;
+    free = auto = true;
     sound = w.id;
+    body = `<p>Yangi harf</p><button class="say arch" id="tp" aria-label="${w.name}, eshitish">${NICHE}${arabic(w.ch)}</button><h1>${w.name}</h1><p>${w.how}</p>`;
   }
   if (t === 'pic') {
-    free = true;
-    auto = sound = wd.id;
-    body = `<p>${w.name} harfi bilan boshlanadi</p><button class="say face" id="tp">${art(k)}</button><p class="wn" lang="ar">${wd.ar}</p><p><b>${wd.uz}</b>, o'qilishi: ${wd.read}</p>`;
+    free = auto = true;
+    sound = wd.id;
+    body = `<p>${w.name} harfi bilan boshlanadi</p><button class="say face" id="tp" aria-label="${wd.uz}, eshitish">${art(k)}</button><p class="wn" lang="ar">${wd.ar}</p><h1>${wd.uz}</h1><p>o'qilishi: ${wd.read}</p>`;
   }
   if (t === 'har') {
     free = true;
     sound = `v_${k}_all`;
-    body = `<p>Yangi bo'g'inlar</p><h1>${w.name}</h1><div class="tri">${VOW.map((q, n) => `<button id="v${n}"><span lang="ar">${syl(w, n)}</span><span class="rd">${lat(w, n)}</span><small>${q[2]}</small></button>`).join('')}</div>`;
+    body = `<p>Yangi bo'g'inlar</p><h1>${w.name}</h1><p>Har birini bosib tinglang</p>${trio(w)}`;
   }
   const near = shuffle(
     LET.filter((q) => q !== w && (mem()[q.id] || Math.abs(LET.indexOf(q) - LET.indexOf(w)) < 4)),
   ).slice(0, 3);
+  const four = () => shuffle([w, ...near]).map((q) => ({ ok: q === w, h: arabic(q.ch) }));
   if (t === 'hear') {
-    auto = sound = w.id;
-    opts = shuffle([w, ...near]).map((q) => ({ ok: q === w, h: `<span lang="ar">${q.ch}</span>` }));
-    body = `<p>${rev ? 'Esingizdami?' : 'Endi toping'}</p><h1>Qaysi harfni eshitdingiz?</h1>`;
+    auto = true;
+    sound = w.id;
+    opts = four();
+    body = `${hint}<h1>Qaysi harfni eshitdingiz?</h1><button class="ear" id="play" aria-label="Eshitish">${ico('sound')}</button>`;
   }
   if (t === 'match') {
     sound = wd.id;
-    opts = shuffle([w, ...near]).map((q) => ({ ok: q === w, h: `<span lang="ar">${q.ch}</span>` }));
-    body = `<p>${rev ? 'Esingizdami?' : 'Endi toping'}</p><h1>${wd.uz} arabcha qaysi harfdan boshlanadi?</h1><button class="say face" id="tp" style="width:min(48%,24vh)">${art(k)}</button>`;
+    opts = four();
+    body = `${hint}<h1>${wd.uz} arabcha qaysi harfdan boshlanadi?</h1><button class="say face small" id="tp" aria-label="${wd.uz}, eshitish">${art(k)}</button>`;
   }
   if (t === 'read') {
     sound = vid(w, v);
     opts = [0, 1, 2].map((n) => ({ ok: n === v, h: lat(w, n) }));
-    body = `<p>${rev ? 'Esingizdami?' : 'Endi toping'}</p><h1>Qanday o'qiladi?</h1><div class="ask" lang="ar">${syl(w, v)}</div>`;
+    body = `${hint}<h1>Qanday o'qiladi?</h1><div class="ask">${NICHE}${arabic(syl(w, v))}</div>`;
   }
-  app.innerHTML = `<nav class="bar"><button class="back" id="back">Chiqish</button><div class="bars" role="img" aria-label="${ses.n + 1} / ${ses.c.length}">${ses.c.map((_, n) => `<i class="${n <= ses.n ? 'f' : ''}"></i>`).join('')}</div></nav>
- <section class="stage card">${body}${t === 'read' ? '' : `<button class="alt" id="play" style="padding:0 22px;font-weight:700">Eshitish</button>`}
- ${opts ? `<div class="opts ${t === 'read' ? 'lat' : 'big'}">${opts.map((o, n) => `<button id="o${n}">${o.h}</button>`).join('')}</div>` : ''}
- <p class="note" id="note" role="status"></p><div class="row"><button class="go" id="next" ${free ? '' : 'disabled style="visibility:hidden"'}>${ses.n === ses.c.length - 1 ? 'Yakunlash' : 'Keyingi (yoki yuqoriga suring)'}</button></div></section>`;
+  app.innerHTML = `${bar('', ses.n + 1, ses.c.length)}<section class="stage card">${body}
+ ${t === 'hear' || t === 'read' ? '' : `<button class="soft" id="play">${ico('sound')}Eshitish</button>`}
+ ${opts ? optsHtml(opts, t === 'read' ? 'lat' : 'big') : ''}${NOTE}<div class="row"><button class="go" id="next" ${free ? '' : 'disabled hidden'}>${ses.n === ses.c.length - 1 ? 'Yakunlash' : 'Keyingi'}</button></div></section>`;
+  if (!ses.n && free) tell("Yuqoriga sursangiz ham keyingisiga o'tadi");
   free_ = free;
-  let first = true;
   const tp = document.getElementById('tp'),
-    pl = () => (tp && (t === 'let' || t === 'pic' || t === 'match') ? say(tp, sound) : play(sound));
+    pl = () => (tp ? say(tp, sound) : play(sound));
   on('back', () => go('home'));
   on('play', pl);
   on('tp', pl);
-  VOW.forEach((q, n) => on('v' + n, () => play(vid(w, n))));
+  if (t === 'har') bindTrio(w);
   on('next', advance);
-  opts?.forEach((o, n) =>
-    on('o' + n, (e) => {
-      const b = e.currentTarget,
-        m = document.getElementById('note');
-      if (!o.ok) {
-        first = false;
-        b.className = 'no';
-        b.disabled = true;
-        buzz('error');
-        m.textContent = 'Bu emas, yana bir urining.';
-        return;
-      }
-      buzz('success');
-      b.className = 'ok';
-      document.querySelectorAll('.opts button').forEach((q) => (q.disabled = true));
-      m.textContent = first ? "To'g'ri, barakalla!" : "To'g'ri. Bu ertaga yana so'raladi.";
-      if (ses.rev.includes(x)) grade(x, first);
-      save();
-      if (t !== 'hear') play(sound);
-      free_ = true;
-      const nx = document.getElementById('next');
-      nx.disabled = false;
-      nx.style.visibility = '';
-      nx.focus({ preventScroll: true });
-    }),
-  );
-  if (auto) play(auto);
+  if (opts)
+    choose(
+      opts,
+      (first) => {
+        tell(first ? "To'g'ri, barakalla!" : "To'g'ri. Bu ertaga yana so'raladi.");
+        if (ses.rev.includes(x)) grade(x, first);
+        save();
+        if (t !== 'hear') play(sound);
+        free_ = true;
+        const nx = document.getElementById('next');
+        nx.disabled = nx.hidden = false;
+        nx.focus({ preventScroll: true });
+      },
+      () => tell('Bu emas, yana bir urining.'),
+    );
+  if (auto) pl();
 }
 function advance() {
   if (!ses || !free_) return;
@@ -163,25 +154,25 @@ function finish() {
 function result() {
   const L = store.last,
     p = pct(),
-    days = finished(),
-    t = dayNo(),
-    mon = t - ((new Date().getDay() + 6) % 7),
-    got = L.got.filter((x) => ITEMS.includes(x)).map((x) => ({ x, k: x.slice(2), w: byKey(x.slice(2)) }));
+    got = gotToday(L),
+    run = streak(),
+    three = (g, f) => [0, 1, 2].map((n) => f(g.w, n));
   const names = got.map((g) =>
     g.x[0] === 'h'
-      ? [0, 1, 2].map((n) => lat(g.w, n)).join('-')
+      ? three(g, lat).join('-')
       : `${g.w.name} (${g.w.ch}), ${WORD[g.k].read}: ${WORD[g.k].uz.toLowerCase()}`,
   );
   const text = `Bugun arab tilidan shuni oldim, alhamdulillah:\n${names.length ? names.join('\n') : `${L.rev} ta harf va bo'g'inni takrorladim`}\nFotihadagi harflarning ${p} foizini taniyman.`;
-  app.className = 'fin';
-  app.innerHTML = `<nav class="bar"><button class="back" id="back">Bosh sahifa</button></nav><section class="stage"><p class="ham" lang="ar">الْحَمْدُ لِلَّهِ</p><h1>Bugun shuni oldim</h1>
- ${got.length ? `<div class="got">${got.map((g, n) => (g.x[0] === 'h' ? `<button class="say" id="g${n}"><span lang="ar">${[0, 1, 2].map((q) => syl(g.w, q)).join(' ')}</span><b>${[0, 1, 2].map((q) => lat(g.w, q)).join(', ')}</b></button>` : `<button class="say" id="g${n}"><span lang="ar">${g.w.ch}</span><b>${g.w.name}</b></button><button class="say" id="p${n}">${art(g.k)}<b>${WORD[g.k].read}: ${WORD[g.k].uz.toLowerCase()}</b></button>`)).join('')}</div>` : ''}
- <p>${L.rev ? `${L.rev} ta eski bilim takrorlandi. ` : ''}Sarflangan vaqt: ${L.min} daqiqa.</p>
- <div class="box"><b>Fotihadagi harflarning ${p} foizini taniysiz</b>${p > L.from ? `<br>Bugun ${L.from} foizdan ${p} foizga o'sdi.` : ''}<div class="meter"><i style="width:${p}%"></i></div></div>
- <div class="box"><b>Jami ${days.length} kun ilm oldingiz</b><div class="week">${['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya'].map((d, n) => `<span class="${days.includes(mon + n) ? 'y' : ''} ${mon + n === t ? 't' : ''}"><i></i>${d}</span>`).join('')}</div></div>
- <p class="note" id="note" role="status">Bugunga yetarli. Endi shuni oilangizga aytib bering.</p>
- <div class="row"><a class="link go" id="share" href="https://t.me/share/url?url=${encodeURIComponent('https://t.me/alifoila_bot')}&text=${encodeURIComponent(text)}">Oilaga yuborish</a><button class="alt" id="leave">Alhamdulillah, chiqish</button></div>
- <button class="wipe" id="tofam">Guruhni ko'rish</button><button class="wipe" id="more">Yana bir dars olish</button></section>`;
+  const chip = (id, face, b) => `<button class="say" id="${id}">${face}<b>${b}</b></button>`;
+  app.className = '';
+  app.innerHTML = `<header class="hero t-${skyOf()}">${scene()}<div class="done"><p class="bsm" lang="ar">الْحَمْدُ لِلَّهِ</p></div></header><section class="page sheet"><h1>Bugun shuni oldim</h1>
+ ${got.length ? `<div class="got">${got.map((g, n) => (g.x[0] === 'h' ? chip('g' + n, arabic(three(g, syl).join(' ')), three(g, lat).join(', ')) : chip('g' + n, arabic(g.w.ch), g.w.name) + chip('p' + n, art(g.k), `${WORD[g.k].read}: ${WORD[g.k].uz.toLowerCase()}`))).join('')}</div>` : ''}
+ <div class="stats">${statTile('clock', L.min, 'daqiqa')}${statTile('spark', L.rev, 'ta takror')}${statTile('fire', run, 'kun ketma-ket')}</div>
+ <div class="box"><b>Fotihadagi harflarning ${p} foizini taniysiz</b>${p > L.from ? `<p class="lead">Bugun ${L.from} foizdan ${p} foizga o'sdi</p>` : ''}<div class="line"><i style="width:${p}%"></i></div></div>
+ <div class="box"><b>Shu hafta</b>${weekRow()}</div>
+ <a class="go wide" id="share" href="${share1(text)}">${ico('send')}Oilaga yuborish</a>
+ <button class="alt wide" id="leave">Alhamdulillah, chiqish</button>
+ <div class="two2"><button class="link" id="more">Yana bir dars olish</button><button class="link" id="back">Bosh sahifa</button></div>${NOTE}</section>`;
   preload(got.flatMap((g) => (g.x[0] === 'h' ? [`v_${g.k}_all`] : [g.w.id, WORD[g.k].id])));
   got.forEach((g, n) => {
     on('g' + n, (e) => say(e.currentTarget, g.x[0] === 'h' ? `v_${g.k}_all` : g.w.id));
@@ -189,15 +180,6 @@ function result() {
   });
   on('back', () => go('home'));
   on('more', () => go('feed'));
-  on('tofam', () => {
-    span = 'kun';
-    go('fam');
-  });
   on('leave', () => go('bye'));
-  on('share', (e) => {
-    if (tg?.initData && tg.openTelegramLink) {
-      e.preventDefault();
-      tg.openTelegramLink(e.currentTarget.href);
-    }
-  });
+  on('share', openLink);
 }

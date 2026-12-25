@@ -1,5 +1,5 @@
 // Umumiy asos: xotira, ovoz, xatolar jurnali va kichik yordamchilar. Birinchi yuklanadi.
-const V = '10',
+const V = '11',
   API = 'https://catgsuqgydvrhrsbqukl.supabase.co/functions/v1/oila';
 const app = document.getElementById('app'),
   tg = window.Telegram?.WebApp;
@@ -7,9 +7,6 @@ const online = () => API && tg?.initData;
 let view = 'bism',
   i = 0,
   les = 0,
-  quiz = null,
-  lq = null,
-  hq = null,
   timer = 0,
   timer2 = 0;
 
@@ -77,6 +74,32 @@ const save = () => {
     report(e.message, 'save');
   }
 };
+
+// ===== Tanlovlar: kim o'rganadi (who) va kunlik maqsad (goal, daqiqa). Telegram bulutida ham turadi =====
+const goalMin = () => store.pref?.goal || 5;
+const cloudBox = () => (tg?.initData && tg.isVersionAtLeast?.('6.9') ? tg.CloudStorage : null);
+function setPref(p) {
+  store.pref = { ...store.pref, ...p };
+  save();
+  try {
+    cloudBox()?.setItem('pref', JSON.stringify(store.pref));
+  } catch {}
+}
+let cloudDone = false;
+const cloud = new Promise((ok) => {
+  if (store.pref || !cloudBox()) return ok();
+  setTimeout(ok, 1500);
+  try {
+    cloudBox().getItem('pref', (e, v) => {
+      try {
+        if (v && !store.pref) store.pref = JSON.parse(v);
+      } catch {}
+      ok();
+    });
+  } catch {
+    ok();
+  }
+}).then(() => (cloudDone = true));
 
 // ===== Ovoz: audio/ papkasidan, oldindan yuklab qo'yiladi =====
 const player = new Audio(),
@@ -181,5 +204,4 @@ const hms = (s) => {
     q = s % 60;
   return `${h ? h + ' soat ' : ''}${h || m ? m + ' daqiqa ' : ''}${q} soniya`;
 };
-const FOOT = `<p class="note" id="note" role="status"></p>`;
 const Z = '\u200d'; // harfni ulangan ko'rinishga keltiradi

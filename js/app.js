@@ -6,7 +6,9 @@ const PAGES = {
   bism,
   bye,
   map,
-  kmap: map,
+  kmap,
+  me: profile,
+  hi: welcome,
   let: letter,
   klet: kletter,
   feed,
@@ -15,11 +17,12 @@ const PAGES = {
   blet: board,
   har,
   khar: har,
-  hquiz,
-  lquiz,
+  hquiz: quizPage,
+  lquiz: quizPage,
+  place: quizPage,
   kid: lesson,
   adult: lesson,
-  quiz: ask,
+  quiz: quizPage,
 };
 const PARENT = {
   let: 'map',
@@ -45,10 +48,24 @@ function show() {
       delete store.ses;
       save();
     }
-    app.className = 'gate';
-    app.innerHTML = `<section class="stage"><h1>Sahifa ochilmadi</h1><p>Natijalaringiz joyida. Qaytadan urinib ko'ring.</p><button class="go" id="again" style="width:100%">Qayta ochish</button></section>`;
+    app.className = '';
+    app.innerHTML = `<section class="stage mid"><h1>Sahifa ochilmadi</h1><p>Natijalaringiz joyida. Qaytadan urinib ko'ring.</p><button class="go wide" id="again">Qayta ochish</button></section>`;
     on('again', () => location.reload());
   }
+  tabs();
+  paint();
+}
+// Telegramning tepa va past qismi ilova rangiga moslanadi.
+function paint() {
+  if (!tg?.initData) return;
+  const color = (el) => getComputedStyle(el).getPropertyValue('--bg').trim(),
+    bg = color(app),
+    full = (c) => (c.length === 4 ? '#' + [...c.slice(1)].map((x) => x + x).join('') : c);
+  try {
+    if (tg.isVersionAtLeast?.('6.9')) tg.setHeaderColor(app.querySelector('.scene') ? SKY[skyOf()].a : full(bg));
+    if (tg.isVersionAtLeast?.('6.1')) tg.setBackgroundColor(full(bg));
+    if (tg.isVersionAtLeast?.('7.10')) tg.setBottomBarColor(full(bg));
+  } catch {}
 }
 function go(v) {
   stop();
@@ -61,16 +78,23 @@ function go(v) {
     v === 'feed' ? tg?.disableVerticalSwipes?.() : tg?.enableVerticalSwipes?.();
   } catch {}
   if (v === 'feed') ses = null;
-  if (v === 'lquiz') lq = null;
-  if (v === 'hquiz') hq = null;
-  if (v === 'quiz') quiz = { q: shuffle(ADULTS), n: 0, score: 0 };
+  if (v === 'fam') {
+    span = 'kun';
+    adding = edit = false;
+  }
+  qz = null;
   show();
 }
 const up = () => go(PARENT[view] || 'home');
 
+const dark = matchMedia('(prefers-color-scheme: dark)');
+const theme = () => {
+  document.documentElement.dataset.theme = tg?.initData ? tg.colorScheme : dark.matches ? 'dark' : 'light';
+  paint();
+};
+theme();
+dark.addEventListener?.('change', theme);
 if (tg?.initData) {
-  const theme = () => (document.documentElement.dataset.theme = tg.colorScheme);
-  theme();
   tg.onEvent('themeChanged', theme);
   tg.BackButton.onClick(up);
 }

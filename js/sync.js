@@ -128,7 +128,7 @@ async function sync(a = 'sync', x = {}) {
     save();
     if (
       view === 'home' ||
-      (news && (view === 'map' || view === 'kmap')) ||
+      (news && ['map', 'kmap', 'me'].includes(view)) ||
       (view === 'fam' && !document.querySelector('.fld,[data-ok]'))
     )
       show();

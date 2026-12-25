@@ -33,7 +33,8 @@ const ranks = (p) =>
     }),
     { name: myName(), c: COL[(store.fam?.c || 0) % 8], me: 1, ...total(null, p) },
   ].sort((a, b) => b.n - a.n || b.s - a.s);
-const av = (x) => `<i class="av" style="background:${x.c}" aria-hidden="true">${esc([...x.name][0])}</i>`;
+const av = (x, medal = '') =>
+  `<i class="av" style="background:${x.c}" aria-hidden="true">${esc([...x.name][0])}${medal}</i>`;
 let span = 'kun',
   adding = false,
   edit = false,
@@ -50,24 +51,23 @@ const openLink = (e) => {
 };
 // Taklif havolasidan kelgan odam: bitta tugma bilan qo'shiladi.
 function invited() {
-  app.className = 'gate on';
   const draw = () => {
-    app.innerHTML = `<section class="stage"><div class="sky">${BOOK}</div>${
+    gate(
+      peek?.group ? `<p>${esc(peek.by || '')} sizni chaqiryapti</p><h1>${esc(peek.group)}</h1>` : '',
       peek?.group
-        ? `<p>${esc(peek.by || '')} sizni chaqiryapti</p><h1>${esc(peek.group)}</h1><p>Guruhda hamma bir-birining qancha ilm olgani va qancha vaqt o'rganganini ko'radi.${peek.other ? ` Qo'shilsangiz, hozirgi “${esc(peek.other)}” guruhidan chiqasiz.` : ''}</p>
- <button class="go" id="yes" style="width:100%;padding:16px;font-size:20px">Guruhga qo'shilish</button><button class="wipe" id="no">Hozir emas</button>`
+        ? `<h1>Birga o'rganamizmi?</h1><p class="lead">Guruhda hamma bir-birining qancha ilm olgani va qancha vaqt o'rganganini ko'radi.${peek.other ? ` Qo'shilsangiz, hozirgi “${esc(peek.other)}” guruhidan chiqasiz.` : ''}</p>
+ <button class="go wide" id="yes">Guruhga qo'shilish</button><button class="link" id="no">Hozir emas</button>${NOTE}`
         : peek
-          ? `<h1>Taklif ochilmadi</h1><p>${peek.error === 'code' ? "Bu taklif eskirgan yoki ishlatilgan. Yangisini so'rang." : ERR[peek.error] || ERR.net}</p><button class="go" id="no" style="width:100%">Bosh sahifa</button>`
-          : '<p>Taklif ochilyapti...</p>'
-    }${FOOT}</section>`;
+          ? `<h1>Taklif ochilmadi</h1><p class="lead">${peek.error === 'code' ? "Bu taklif eskirgan yoki ishlatilgan. Yangisini so'rang." : ERR[peek.error] || ERR.net}</p><button class="go wide" id="no">Bosh sahifa</button>`
+          : '<p>Taklif ochilyapti...</p>',
+    );
     on('no', () => {
       invite = '';
-      go('home');
+      enter();
     });
     on('yes', (e) =>
       act2(e.currentTarget, 'join', { code: invite }, () => {
         invite = '';
-        span = 'kun';
         go('fam');
       }),
     );
@@ -85,15 +85,14 @@ function invited() {
     });
 }
 function join() {
-  app.className = 'fam';
-  app.innerHTML = `<nav class="bar"><button class="back" id="back">Bosh sahifa</button></nav><section class="map"><h1>Guruh</h1><p>Oilangizni qo'shing: kim qancha ilm oldi va qancha vaqt o'rgandi, hamma ko'rib turadi.</p>
+  app.className = '';
+  app.innerHTML = `<section class="page"><div class="empty">${emo('both')}<h1>Birga o'rganing</h1><p class="lead">Oilangizni qo'shing: kim qancha ilm oldi va qancha vaqt o'rgandi, hamma ko'rib turadi.</p></div>
  ${
    online()
-     ? `<div class="push" style="margin-top:14px"><label class="fld">Guruh nomi<input id="fg" maxlength="24" autocomplete="off" value="Oilam"></label><button class="go" id="fnew">Guruh ochish</button></div>
- <p class="sum"><button class="wipe" id="has" style="padding:0">Menga taklif kodi kelgan</button></p><div class="push" id="cd" hidden><label class="fld">Taklif kodi<input id="fc" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button class="alt" id="fjoin">Qo'shilish</button></div>${FOOT}`
-     : `<div class="push" style="margin-top:14px"><b>Guruh Telegram ichida ochiladi</b><p>@alifoila_bot ga kirib, Darslar tugmasini bosing.</p></div>`
+     ? `<div class="push"><label class="fld">Guruh nomi<input id="fg" maxlength="24" autocomplete="off" value="Oilam"></label><button class="go" id="fnew">Guruh ochish</button></div>
+ <button class="link" id="has">Menga taklif kodi kelgan</button><div class="push" id="cd" hidden><label class="fld">Taklif kodi<input id="fc" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button class="alt" id="fjoin">Qo'shilish</button></div>${NOTE}`
+     : `<div class="push"><b>Guruh Telegram ichida ochiladi</b><p>@alifoila_bot ga kirib, Darslar tugmasini bosing.</p></div>`
  }</section>`;
-  on('back', () => go('home'));
   on('has', () => {
     const c = document.getElementById('cd');
     c.hidden = false;
@@ -127,16 +126,16 @@ function family() {
     up1 = L[k - 1],
     w = SPAN[span][1],
     W = w[0].toUpperCase() + w.slice(1);
-  app.className = 'fam';
-  app.innerHTML = `<nav class="bar"><button class="back" id="back">Bosh sahifa</button></nav><section class="map"><h1>${esc(F.group || 'Oilam')}</h1><p>${L.length} kishi${inv.length ? `, ${inv.length} ta taklif kutilyapti` : ''}</p>
- <div class="tabs">${Object.keys(SPAN)
+  app.className = '';
+  app.innerHTML = `<section class="page"><div><h1>${esc(F.group || 'Oilam')}</h1><p class="lead">${L.length} kishi${inv.length ? `, ${inv.length} ta taklif kutilyapti` : ''}</p></div>
+ <div class="seg">${Object.keys(SPAN)
    .map((p) => `<button id="s_${p}" aria-pressed="${p === span}">${SPAN[p][0]}</button>`)
    .join('')}</div>
- <ol class="rank">${L.map((x, n) => `<li class="${x.me ? 'me' : ''}">${av(x)}<b>${n + 1}. ${esc(x.name)}${x.me ? ' (siz)' : ''}</b><span class="n">${x.n} ta ilm</span>${x.me || x.n || x.s ? `<small ${x.me ? 'id="myt"' : ''}>${hms(x.s)}</small>` : `<small>${W} hali boshlamadi</small>`}${edit && F.own && !x.me ? `<button class="rm" data-mid="${x.id}">Guruhdan chiqarish</button>` : ''}</li>`).join('')}
- ${inv.map((x) => `<li class="wait">${av({ name: x.name, c: '' })}<b>${esc(x.name)}</b><small>Hali kirmadi</small><a class="snd" href="${esc(share(x))}">Yuborish</a>${edit ? `<button class="rm" data-inv="${x.id}">Taklifni o'chirish</button>` : ''}</li>`).join('')}</ol>
+ <ol class="rank">${L.map((x, n) => `<li class="${x.me ? 'me' : ''}">${av(x, x.n && n < 3 ? emo('m' + (n + 1)) : '')}<b>${esc(x.name)}${x.me ? ' (siz)' : ''}</b><span class="n">${x.n} ta ilm</span>${x.me || x.n || x.s ? `<small ${x.me ? 'id="myt"' : ''}>${hms(x.s)}</small>` : `<small>${W} hali boshlamadi</small>`}${edit && F.own && !x.me ? `<button class="rm" data-mid="${x.id}">Guruhdan chiqarish</button>` : ''}</li>`).join('')}
+ ${inv.map((x) => `<li class="wait">${av({ name: x.name, c: '' })}<b>${esc(x.name)}</b><small>Hali kirmadi</small><a class="snd go" href="${esc(share(x))}">Yuborish</a>${edit ? `<button class="rm" data-inv="${x.id}">Taklifni o'chirish</button>` : ''}</li>`).join('')}</ol>
  ${
    adding
-     ? `<div class="push" style="margin-top:12px"><b>Kimni qo'shasiz?</b><div class="chips">${[
+     ? `<div class="push"><b>Kimni qo'shasiz?</b><div class="chips">${[
          'Ayolim',
          'Erim',
          'Dadam',
@@ -149,19 +148,15 @@ function family() {
          .filter((x) => !inv.some((q) => q.name === x))
          .map((x) => `<button data-who="${x}">${x}</button>`)
          .join('')}</div>
- <label class="fld" for="fw">Boshqa ism</label><div class="two2 fld"><input id="fw" maxlength="24" autocomplete="off"><button class="go" id="fadd">Qo'shish</button></div><p style="font-size:15px">Ro'yxatga qo'shib, yonidagi “Yuborish” ni bosing va o'sha odamni tanlang. U havolani bosib kiradi.</p><button class="alt" id="ok">Tayyor</button></div>`
-     : `<button class="plus" id="plus">+ Odam qo'shish</button>`
- }${FOOT}
+ <label class="fld" for="fw">Boshqa ism</label><div class="two2"><input id="fw" maxlength="24" autocomplete="off"><button class="go" id="fadd">Qo'shish</button></div><p class="lead">Ro'yxatga qo'shib, yonidagi “Yuborish” ni bosing va o'sha odamni tanlang. U havolani bosib kiradi.</p><button class="alt" id="ok">Tayyor</button></div>`
+     : `<button class="alt wide" id="plus">${ico('plus')}Odam qo'shish</button>`
+ }${NOTE}
  ${L.length > 1 && !adding ? `<div class="push"><b>${up1 ? `Yana ${up1.n - me.n + 1} ta ilm olsangiz, ${esc(up1.name)} sizdan keyinda qoladi` : me.n ? `Mashaalloh, ${w} siz oldindasiz` : 'Birinchi ilmni siz oling'}</b><button class="go" id="fl">${store.last?.d === dayNo() ? 'Yana bir dars olish' : 'Bugungi darsni boshlash'}</button></div>` : ''}
- <p class="sum"><small>1 ta ilm: o'rgangan yoki takrorlagan bitta harf yoki bo'g'in. Vaqt faqat ilova ishlatilayotganda yuradi.</small></p>
- <p class="sum">${edit ? '<button class="wipe" id="lv" style="padding:0">Guruhdan chiqish</button> <button class="wipe" id="ed">Yopish</button>' : `<button class="wipe" id="ed" style="padding:0">Guruh sozlamalari</button>`}</p></section>`;
+ <p class="wis"><small>1 ta ilm: o'rgangan yoki takrorlagan bitta harf yoki bo'g'in. Vaqt faqat ilova ishlatilayotganda yuradi.</small></p>
+ <div class="two2">${edit ? '<button class="link" id="lv">Guruhdan chiqish</button><button class="link" id="ed">Yopish</button>' : '<button class="link" id="ed">Guruh sozlamalari</button>'}</div></section>`;
   const re = () => {
     if (view === 'fam') show();
   };
-  on('back', () => {
-    adding = edit = false;
-    go('home');
-  });
   on('fl', () => go('feed'));
   Object.keys(SPAN).forEach((p) =>
     on('s_' + p, () => {
