@@ -1,0 +1,196 @@
+// Yangi so'z qo'shish: shu ro'yxatga bitta qator va audio/ papkasiga {id}.mp3 ovoz qo'shiladi.
+const KIDS = [
+  {
+    id: 'halib',
+    ar: 'حَلِيب',
+    uz: 'Sut',
+    read: 'halib',
+    game: "Sut ichayotganda idishni ko'rsating va “halib” deng. Bir qultumdan keyin yana takrorlang.",
+  },
+  {
+    id: 'kura',
+    ar: 'كُرَة',
+    uz: "To'p",
+    read: 'kura',
+    game: "To'pni bolaga dumalating va har safar “kura!” deng. U qaytarsa, qarsak chaling.",
+  },
+  {
+    id: 'qitta',
+    ar: 'قِطَّة',
+    uz: 'Mushuk',
+    read: 'qitta',
+    game: "Mushuk bo'lib miyovlang, keyin “qitta” deng. O'yinchoq mushukni yashirib, birga toping.",
+  },
+  {
+    id: 'kitab',
+    ar: 'كِتَاب',
+    uz: 'Kitob',
+    read: 'kitab',
+    game: "Kitobni birga varaqlang. Har ochganda “kitab” deb, sahifaga qo'l tekkizing.",
+  },
+  {
+    id: 'tuffaha',
+    ar: 'تُفَّاحَة',
+    uz: 'Olma',
+    read: 'tuffaha',
+    game: "Butun olmani qo'liga bering, hidlatib “tuffaha” deng. Butun yoki qattiq bo'lak olmani yedirmang.",
+  },
+];
+const ADULTS = [
+  { id: 'salom', ar: 'السَّلَامُ عَلَيْكُمْ', uz: 'Assalomu alaykum', read: 'as-salamu alaykum' },
+  {
+    id: 'kayfa',
+    ar: 'كَيْفَ حَالُكَ؟',
+    uz: 'Ahvolingiz qanday?',
+    read: 'kayfa haluka',
+    tip: 'Erkakka shunday deyiladi. Ayolga: kayfa haluki.',
+  },
+  { id: 'bixayr', ar: 'أَنَا بِخَيْرٍ، الْحَمْدُ لِلَّهِ', uz: 'Yaxshiman, Allohga hamd', read: 'ana bixayr, al-hamdu lillah' },
+  { id: 'hazakitab', ar: 'هَذَا كِتَابٌ', uz: 'Bu kitob', read: 'haza kitab', tip: "“Haza” muzakkar so'zlar bilan keladi." },
+  {
+    id: 'hazihikura',
+    ar: 'هَذِهِ كُرَةٌ',
+    uz: "Bu to'p",
+    read: 'hazihi kura',
+    tip: "“Hazihi” muannas so'zlar bilan. Ko'pincha ular ة bilan tugaydi.",
+  },
+  {
+    id: 'uridu',
+    ar: 'أُرِيدُ حَلِيبًا',
+    uz: 'Men sut xohlayman',
+    read: 'uridu haliban',
+    tip: "Bolangiz o'rgangan “halib” so'zi endi gap ichida.",
+  },
+];
+// Harflar: ovoz kaliti, harf, nomi, qanday aytiladi. Har 4 ta harf bitta dars.
+const LET = [
+  ['alif', 'ا', 'Alif', "Tik chiziq. O'zi alohida tovush bermaydi: “a”ni cho'zadi yoki hamzani ko'taradi."],
+  ['ba', 'ب', 'Ba', "O'zbekcha “b”. Nuqtasi ostida bitta."],
+  ['ta', 'ت', 'Ta', "O'zbekcha “t”, yumshoq. Nuqtasi ustida ikkita."],
+  ['tha', 'ث', 'Sa', 'Til uchi tishlar orasiga chiqadi, inglizcha “think”dagi kabi. Bu oddiy “s” emas.'],
+  ['jim', 'ج', 'Jim', "O'zbekcha “j”, “jon” so'zidagi kabi. Nuqtasi ichida."],
+  ['ha', 'ح', 'Ha', "Tomoq o'rtasidan chiqadigan kuchli, jarangsiz “h”. Oynaga nafas urgandek ayting."],
+  ['kha', 'خ', 'Xa', "O'zbekcha “x”, “xalq” so'zidagidan chuqurroq va yo'g'on. Nuqtasi ustida."],
+  ['dal', 'د', 'Dal', "O'zbekcha “d”, yumshoq."],
+  ['dhal', 'ذ', 'Zal', 'Til uchi tishlar orasida, jarangli: inglizcha “this”dagi kabi. Oddiy “z” emas.'],
+  ['ra', 'ر', 'Ra', "O'zbekcha “r”. Tilni ko'p titratmang."],
+  ['zay', 'ز', 'Zay', "O'zbekcha “z”. “Ra”dan bitta nuqtasi bilan farq qiladi."],
+  ['sin', 'س', 'Sin', "O'zbekcha “s”, ingichka."],
+  ['shin', 'ش', 'Shin', "O'zbekcha “sh”. Ustida uchta nuqta."],
+  ['sad', 'ص', 'Sod', "Yo'g'on “s”: til orqasi ko'tariladi, ovoz to'lib chiqadi."],
+  ['dad', 'ض', 'Dod', "Yo'g'on tovush: tilning yon cheti yuqori oziq tishlarga tegadi. Eng qiyin harflardan biri."],
+  ['tta', 'ط', 'To', "Yo'g'on “t”: til orqasi ko'tariladi."],
+  ['zza', 'ظ', 'Zo', "“Zal”ning yo'g'oni: til uchi tishlar orasida, til orqasi ko'tarilgan."],
+  ['ayn', 'ع', 'Ayn', "Tomoq o'rtasidan siqib chiqariladigan jarangli tovush. O'zbekchada yo'q, ko'p tinglang."],
+  ['ghayn', 'غ', "G'ayn", "O'zbekcha “g'”ga yaqin, “bog'” so'zidagi kabi."],
+  ['fa', 'ف', 'Fa', "O'zbekcha “f”: pastki lab yuqori tishlarga tegadi. Bitta nuqta."],
+  ['qaf', 'ق', 'Qof', "O'zbekcha “q”, “qor” so'zidagi kabi. Ikki nuqta."],
+  ['kaf', 'ك', 'Kaf', "O'zbekcha “k”, yumshoq."],
+  ['lam', 'ل', 'Lam', "O'zbekcha “l”, ingichka."],
+  ['mim', 'م', 'Mim', "O'zbekcha “m”: lablar yopiladi."],
+  ['nun', 'ن', 'Nun', "O'zbekcha “n”. Bitta nuqta ustida."],
+  ['hah', 'ه', 'Ha (yumshoq)', "Tomoq tubidan yengil “h”, “hamma” so'zidagi kabi. ح bilan adashtirmang."],
+  ['waw', 'و', 'Vav', "Lablar “u”dagidek yumaloqlanadi: inglizcha “w”. O'zbekcha “v” emas."],
+  ['ya', 'ي', 'Ya', "O'zbekcha “y”. Ostida ikkita nuqta."],
+].map(([id, ch, name, how]) => ({ id: 'l_' + id, ch, name, how }));
+const ONLY2 = 'ادذرزو';
+const PLAY = [
+  "Harfni ovoz chiqarib ayting va bolaning kaftiga barmog'ingiz bilan chizing. U kulsa, yana takrorlang.",
+  "Yuzma-yuz o'tiring. Tovushni sekin ayting, bola og'zingizga qarasin, keyin javobini kuting.",
+  "Harfni qo'shiqdek cho'zib ayting va bolani ohista tebrating.",
+  'Harfni aytib, birga qarsak chaling: bitta harf, bitta qarsak.',
+];
+const ROAD = [
+  ['Harflarni ulash', "Birinchi so'zlarni o'zingiz o'qiysiz"],
+  ["Sukun, tashdid, tanvin, cho'ziq unlilar", "Qur'on matnidagi barcha asosiy belgilar"],
+  ['Qisqa suralar va tajvid', 'Fotiha va kichik suralardan boshlab'],
+  ["Til: so'z, grammatika, suhbat", "O'qiganingizni tushunish"],
+];
+// Bolalar uchun: har bir harfga bitta rasm. Rasmlar: Fluent Emoji, Microsoft (MIT).
+const WORD = {
+  alif: { id: 'w_asad', ar: 'أَسَد', uz: 'Sher', read: 'asad' },
+  ba: { id: 'w_baqara', ar: 'بَقَرَة', uz: 'Sigir', read: 'baqara' },
+  ta: { id: 'w_timsah', ar: 'تِمْسَاح', uz: 'Timsoh', read: 'timsah' },
+  tha: { id: 'w_salab', ar: 'ثَعْلَب', uz: 'Tulki', read: "sa'lab" },
+  jim: { id: 'w_jamal', ar: 'جَمَل', uz: 'Tuya', read: 'jamal' },
+  ha: { id: 'w_hisan', ar: 'حِصَان', uz: 'Ot', read: 'hisan' },
+  kha: { id: 'w_xaruf', ar: 'خَرُوف', uz: "Qo'y", read: 'xaruf' },
+  dal: { id: 'w_dubb', ar: 'دُبّ', uz: 'Ayiq', read: 'dubb' },
+  dhal: { id: 'w_zib', ar: 'ذِئْب', uz: "Bo'ri", read: "zi'b" },
+  ra: { id: 'w_risha', ar: 'رِيشَة', uz: 'Pat', read: 'risha' },
+  zay: { id: 'w_zarafa', ar: 'زَرَافَة', uz: 'Jirafa', read: 'zarafa' },
+  sin: { id: 'w_samaka', ar: 'سَمَكَة', uz: 'Baliq', read: 'samaka' },
+  shin: { id: 'w_shams', ar: 'شَمْس', uz: 'Quyosh', read: 'shams' },
+  sad: { id: 'w_sadafa', ar: 'صَدَفَة', uz: "Chig'anoq", read: 'sadafa' },
+  dad: { id: 'w_difda', ar: 'ضِفْدَع', uz: 'Qurbaqa', read: "difda'" },
+  tta: { id: 'w_taira', ar: 'طَائِرَة', uz: 'Samolyot', read: "ta'ira" },
+  zza: { id: 'w_zarf', ar: 'ظَرْف', uz: 'Konvert', read: 'zarf' },
+  ayn: { id: 'w_usfur', ar: 'عُصْفُور', uz: 'Qushcha', read: "'usfur" },
+  ghayn: { id: 'w_gorilla', ar: 'غُورِيلَّا', uz: 'Gorilla', read: "g'urilla" },
+  fa: { id: 'w_fil', ar: 'فِيل', uz: 'Fil', read: 'fil' },
+  qaf: { id: 'w_qird', ar: 'قِرْد', uz: 'Maymun', read: 'qird' },
+  kaf: { id: 'w_kalb', ar: 'كَلْب', uz: 'It', read: 'kalb' },
+  lam: { id: 'w_laymun', ar: 'لَيْمُون', uz: 'Limon', read: 'laymun' },
+  mim: { id: 'w_maiz', ar: 'مَاعِز', uz: 'Echki', read: "ma'iz" },
+  nun: { id: 'w_nahla', ar: 'نَحْلَة', uz: 'Asalari', read: 'nahla' },
+  hah: { id: 'w_hilal', ar: 'هِلَال', uz: 'Yangi oy', read: 'hilal' },
+  waw: { id: 'w_warda', ar: 'وَرْدَة', uz: 'Atirgul', read: 'warda' },
+  ya: { id: 'w_yaraqa2', ar: 'يَرَقَة', uz: 'Qurtcha', read: 'yaraqa' },
+};
+// 2-bosqich: undoshning o'zbekcha yozilishi. Ovozlar: audio/v_ba_a, v_ba_i, v_ba_u, v_ba_all.
+const CON = {
+  alif: '',
+  ba: 'b',
+  ta: 't',
+  tha: 's',
+  jim: 'j',
+  ha: 'h',
+  kha: 'x',
+  dal: 'd',
+  dhal: 'z',
+  ra: 'r',
+  zay: 'z',
+  sin: 's',
+  shin: 'sh',
+  sad: 's',
+  dad: 'd',
+  tta: 't',
+  zza: 'z',
+  ayn: "'",
+  ghayn: "g'",
+  fa: 'f',
+  qaf: 'q',
+  kaf: 'k',
+  lam: 'l',
+  mim: 'm',
+  nun: 'n',
+  hah: 'h',
+  waw: 'w',
+  ya: 'y',
+};
+const VOW = [
+  ['a', '\u064E', 'Fatha'],
+  ['i', '\u0650', 'Kasra'],
+  ['u', '\u064F', 'Damma'],
+];
+const key = (w) => w.id.slice(2),
+  syl = (w, v) => (key(w) === 'alif' ? (v === 1 ? 'إ' : 'أ') : w.ch) + VOW[v][1],
+  lat = (w, v) => CON[key(w)] + VOW[v][0],
+  vid = (w, v) => `v_${key(w)}_${VOW[v][0]}`;
+const HEAVY = ['kha', 'sad', 'dad', 'tta', 'zza', 'ghayn', 'qaf'];
+// Fotihadagi harflar (hamzali alif ham alif deb olinadi)
+const FATIHA =
+  'بسم الله الرحمن الرحيم الحمد لله رب العالمين الرحمن الرحيم مالك يوم الدين اياك نعبد واياك نستعين اهدنا الصراط المستقيم صراط الذين انعمت عليهم غير المغضوب عليهم ولا الضالين'.replace(
+    / /g,
+    '',
+  );
+// Kun hikmati: ma'no tarjimasi va manbasi. Har kuni bittasi.
+const WIS = [
+  ["Sizlarning eng yaxshingiz Qur'onni o'rgangan va uni o'rgatganingizdir.", "Hadis ma'nosi, Buxoriy, 5027"],
+  ["Kim ilm istab bir yo'lga kirsa, Alloh unga jannat yo'lini oson qiladi.", "Hadis ma'nosi, Muslim, 2699"],
+  ["Allohga eng sevimli amal oz bo'lsa ham davomli bo'lganidir.", "Hadis ma'nosi, Buxoriy, 6464"],
+  ["Qur'onni qiynalib, tutilib o'qigan kishiga ikki ajr bor.", "Hadis ma'nosi, Muslim, 798"],
+  ['Rabbim, ilmimni ziyoda qil.', "Oyat ma'nosi, Toha surasi, 114"],
+  ["Biz Qur'onni zikr uchun oson qildik.", "Oyat ma'nosi, Qamar surasi, 17"],
+  ['Albatta, qiyinchilik bilan birga yengillik bor.', "Oyat ma'nosi, Sharh surasi, 6"],
+];

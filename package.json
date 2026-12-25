@@ -1,0 +1,12 @@
+{
+  "name": "alif-oila",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:server": "node --experimental-strip-types --no-warnings test/server.test.mjs",
+    "test:app": "node --experimental-strip-types --no-warnings test/app.test.mjs",
+    "format": "prettier --write js css test server/functions"
+  },
+  "devDependencies": { "playwright": "*", "prettier": "^3" },
+  "prettier": { "printWidth": 120, "singleQuote": true }
+}
